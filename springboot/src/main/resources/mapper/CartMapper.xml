@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.CartMapper">
+
+    <resultMap id="CartWithGoodsMap" type="com.example.entity.Cart">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="goodsId" column="goods_id"/>
+        <result property="addressId" column="address_id"/>
+        <result property="num" column="num"/>
+        <result property="price" column="price"/>
+        <result property="total" column="total"/>
+        <result property="selected" column="selected"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="goodsName" column="goods_name"/>
+        <result property="goodsImg" column="goods_img"/>
+        <result property="goodsDescr" column="goods_descr"/>
+        <result property="goodsSpecials" column="goods_specials"/>
+        <result property="goodsUnit" column="goods_unit"/>
+        <result property="goodsStore" column="goods_store"/>
+        <result property="goodsSold" column="goods_sold"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="consignee" column="consignee"/>
+        <result property="phone" column="phone"/>
+        <result property="province" column="province"/>
+        <result property="city" column="city"/>
+        <result property="district" column="district"/>
+        <result property="addressDetail" column="address_detail"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.entity.Cart" useGeneratedKeys="true" keyProperty="id">
+        insert into cart(user_id, goods_id, address_id, num, price, total, selected)
+        values (#{userId}, #{goodsId}, #{addressId}, #{num}, #{price}, #{total}, #{selected})
+        on duplicate key update 
+            num = num + #{num},
+            total = price * (num + #{num}),
+            update_time = NOW()
+    </insert>
+
+    <update id="updateById" parameterType="com.example.entity.Cart">
+        update cart set
+                       user_id = #{userId},
+                       goods_id = #{goodsId},
+                       address_id = #{addressId},
+                       num = #{num},
+                       price = #{price},
+                       total = #{total},
+                       selected = #{selected}
+        where id = #{id}
+    </update>
+
+    <select id="selectByUserId" resultMap="CartWithGoodsMap">
+        select c.*,
+               g.name as goods_name,
+               g.img as goods_img,
+               g.descr as goods_descr,
+               g.specials as goods_specials,
+               g.unit as goods_unit,
+               g.store as goods_store,
+               g.sold as goods_sold,
+               g.category_id,
+               cat.name as category_name,
+               a.consignee,
+               a.phone,
+               a.province,
+               a.city,
+               a.district,
+               a.detail as address_detail
+        from cart c
+        left join goods g on c.goods_id = g.id
+        left join category cat on g.category_id = cat.id
+        left join address a on c.address_id = a.id
+        where c.user_id = #{userId}
+        order by c.create_time desc
+    </select>
+
+    <select id="selectSelectedByUserId" resultMap="CartWithGoodsMap">
+        select c.*,
+               g.name as goods_name,
+               g.img as goods_img,
+               g.descr as goods_descr,
+               g.specials as goods_specials,
+               g.unit as goods_unit,
+               g.store as goods_store,
+               g.sold as goods_sold,
+               g.category_id,
+               cat.name as category_name,
+               a.consignee,
+               a.phone,
+               a.province,
+               a.city,
+               a.district,
+               a.detail as address_detail
+        from cart c
+        left join goods g on c.goods_id = g.id
+        left join category cat on g.category_id = cat.id
+        left join address a on c.address_id = a.id
+        where c.user_id = #{userId} and c.selected = true
+        order by c.create_time desc
+    </select>
+
+</mapper>

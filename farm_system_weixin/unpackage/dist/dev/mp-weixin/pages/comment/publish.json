@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "发表评价",
+  "usingComponents": {
+    "uni-rate": "/uni_modules/uni-rate/components/uni-rate/uni-rate"
+  }
+}

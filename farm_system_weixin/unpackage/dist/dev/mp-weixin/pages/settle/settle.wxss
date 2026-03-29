@@ -1,0 +1,338 @@
+
+.settle-container.data-v-362ca366 {
+	min-height: 100vh;
+	background: #f5f5f5;
+	padding-bottom: 120rpx;
+}
+.address-section.data-v-362ca366 {
+	background: #fff;
+	padding: 30rpx;
+	margin-bottom: 20rpx;
+}
+.address-header.data-v-362ca366 {
+	display: flex;
+	align-items: center;
+	margin-bottom: 20rpx;
+}
+.address-title.data-v-362ca366 {
+	flex: 1;
+	font-size: 32rpx;
+	font-weight: bold;
+	margin-left: 10rpx;
+}
+.change-address.data-v-362ca366 {
+	font-size: 28rpx;
+	color: #39bf23;
+}
+.address-content.data-v-362ca366 {
+	padding-left: 30rpx;
+}
+.address-main.data-v-362ca366 {
+	display: flex;
+	align-items: center;
+	margin-bottom: 10rpx;
+}
+.consignee.data-v-362ca366 {
+	font-size: 30rpx;
+	font-weight: bold;
+	margin-right: 20rpx;
+}
+.phone.data-v-362ca366 {
+	font-size: 28rpx;
+	color: #666;
+}
+.default-tag.data-v-362ca366 {
+	background: #39bf23;
+	color: #fff;
+	font-size: 22rpx;
+	padding: 4rpx 12rpx;
+	border-radius: 4rpx;
+	margin-left: 20rpx;
+}
+.address-detail.data-v-362ca366 {
+	font-size: 26rpx;
+	color: #999;
+	line-height: 1.5;
+}
+.no-address-text.data-v-362ca366 {
+	color: #999;
+	font-size: 28rpx;
+}
+.goods-section.data-v-362ca366, .order-info-section.data-v-362ca366, .payment-section.data-v-362ca366 {
+	background: #fff;
+	padding: 30rpx;
+	margin-bottom: 20rpx;
+}
+.section-header.data-v-362ca366 {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 20rpx;
+	padding-bottom: 20rpx;
+	border-bottom: 1rpx solid #eee;
+}
+.section-title.data-v-362ca366 {
+	font-size: 32rpx;
+	font-weight: bold;
+}
+.goods-count.data-v-362ca366 {
+	font-size: 26rpx;
+	color: #999;
+}
+.goods-item.data-v-362ca366 {
+	display: flex;
+	align-items: center;
+	padding: 20rpx 0;
+	border-bottom: 1rpx solid #f5f5f5;
+}
+.goods-img.data-v-362ca366 {
+	width: 160rpx;
+	height: 160rpx;
+	border-radius: 10rpx;
+	margin-right: 20rpx;
+}
+.goods-info.data-v-362ca366 {
+	flex: 1;
+}
+.goods-name.data-v-362ca366 {
+	font-size: 28rpx;
+	font-weight: bold;
+	margin-bottom: 10rpx;
+	display: block;
+}
+.goods-specs.data-v-362ca366 {
+	margin-bottom: 10rpx;
+}
+.specs-tag.data-v-362ca366 {
+	font-size: 22rpx;
+	color: #39bf23;
+	background: #f0fff0;
+	padding: 4rpx 12rpx;
+	border-radius: 4rpx;
+}
+.goods-bottom.data-v-362ca366 {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+.goods-price.data-v-362ca366 {
+	font-size: 30rpx;
+	color: #ff4757;
+	font-weight: bold;
+}
+.goods-unit.data-v-362ca366 {
+	font-size: 22rpx;
+	color: #999;
+}
+.goods-num.data-v-362ca366 {
+	font-size: 26rpx;
+	color: #666;
+}
+.item-total.data-v-362ca366 {
+	margin-left: 20rpx;
+}
+.item-total-price.data-v-362ca366 {
+	font-size: 28rpx;
+	color: #ff4757;
+	font-weight: bold;
+}
+.info-row.data-v-362ca366 {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 20rpx 0;
+	border-bottom: 1rpx solid #f5f5f5;
+}
+.info-label.data-v-362ca366 {
+	font-size: 28rpx;
+	color: #666;
+}
+.info-value.data-v-362ca366 {
+	font-size: 28rpx;
+	color: #333;
+}
+.countdown.data-v-362ca366 {
+	color: #39bf23;
+	font-weight: bold;
+}
+.countdown.timeout.data-v-362ca366 {
+	color: #ff4757;
+}
+.total-row.data-v-362ca366 {
+	border-bottom: none;
+	padding-top: 30rpx;
+}
+.total-price.data-v-362ca366 {
+	font-size: 36rpx;
+	color: #ff4757;
+	font-weight: bold;
+}
+.payment-list.data-v-362ca366 {
+	margin-top: 20rpx;
+}
+.payment-item.data-v-362ca366 {
+	display: flex;
+	align-items: center;
+	padding: 30rpx 20rpx;
+	border: 2rpx solid #eee;
+	border-radius: 10rpx;
+	margin-bottom: 20rpx;
+	transition: all 0.3s;
+}
+.payment-item.selected.data-v-362ca366 {
+	border-color: #39bf23;
+	background: #f0fff0;
+}
+.payment-icon.data-v-362ca366 {
+	width: 80rpx;
+	height: 80rpx;
+	border-radius: 10rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-right: 20rpx;
+}
+.payment-icon.wechat.data-v-362ca366 {
+	background: #07c160;
+}
+.payment-icon.alipay.data-v-362ca366 {
+	background: #1677ff;
+}
+.alipay-icon.data-v-362ca366 {
+	color: #fff;
+	font-size: 36rpx;
+	font-weight: bold;
+}
+.payment-icon.bank.data-v-362ca366 {
+	background: #ff6b6b;
+}
+.payment-name.data-v-362ca366 {
+	flex: 1;
+	font-size: 30rpx;
+}
+.payment-check.data-v-362ca366 {
+	width: 40rpx;
+	height: 40rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.check-circle.data-v-362ca366 {
+	width: 36rpx;
+	height: 36rpx;
+	border: 2rpx solid #ddd;
+	border-radius: 50%;
+}
+.bottom-bar.data-v-362ca366 {
+	position: fixed;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	background: #fff;
+	padding: 20rpx 30rpx;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	box-shadow: 0 -2rpx 10rpx rgba(0,0,0,0.1);
+}
+.price-display.data-v-362ca366 {
+	display: flex;
+	align-items: baseline;
+}
+.price-label.data-v-362ca366 {
+	font-size: 26rpx;
+	color: #666;
+}
+.price-value.data-v-362ca366 {
+	font-size: 40rpx;
+	color: #ff4757;
+	font-weight: bold;
+	margin-left: 10rpx;
+}
+.btn-group.data-v-362ca366 {
+	display: flex;
+	gap: 20rpx;
+}
+.cancel-btn.data-v-362ca366 {
+	padding: 20rpx 40rpx;
+	background: #fff;
+	border: 2rpx solid #ddd;
+	border-radius: 40rpx;
+	font-size: 28rpx;
+	color: #666;
+}
+.pay-btn.data-v-362ca366 {
+	padding: 20rpx 60rpx;
+	background: linear-gradient(to right, #39bf23, #2da31a);
+	border-radius: 40rpx;
+	font-size: 28rpx;
+	color: #fff;
+	border: none;
+}
+.pay-btn[disabled].data-v-362ca366 {
+	background: #ccc;
+}
+.timeout-modal.data-v-362ca366, .pay-modal.data-v-362ca366 {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background: rgba(0,0,0,0.5);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 999;
+}
+.modal-content.data-v-362ca366 {
+	width: 80%;
+	background: #fff;
+	border-radius: 20rpx;
+	padding: 60rpx 40rpx;
+	text-align: center;
+}
+.modal-title.data-v-362ca366 {
+	font-size: 36rpx;
+	font-weight: bold;
+	margin: 30rpx 0 20rpx;
+	display: block;
+}
+.modal-desc.data-v-362ca366 {
+	font-size: 28rpx;
+	color: #999;
+	display: block;
+	margin-bottom: 40rpx;
+}
+.modal-btn.data-v-362ca366 {
+	width: 100%;
+	padding: 24rpx 0;
+	background: #f5f5f5;
+	border-radius: 40rpx;
+	font-size: 30rpx;
+	color: #333;
+}
+.modal-btn.primary.data-v-362ca366 {
+	background: linear-gradient(to right, #39bf23, #2da31a);
+	color: #fff;
+}
+.pay-animation.data-v-362ca366 {
+	-webkit-animation: scaleIn-data-v-362ca366 0.5s ease;
+	        animation: scaleIn-data-v-362ca366 0.5s ease;
+}
+@-webkit-keyframes scaleIn-data-v-362ca366 {
+0% { -webkit-transform: scale(0); transform: scale(0);
+}
+50% { -webkit-transform: scale(1.2); transform: scale(1.2);
+}
+100% { -webkit-transform: scale(1); transform: scale(1);
+}
+}
+@keyframes scaleIn-data-v-362ca366 {
+0% { -webkit-transform: scale(0); transform: scale(0);
+}
+50% { -webkit-transform: scale(1.2); transform: scale(1.2);
+}
+100% { -webkit-transform: scale(1); transform: scale(1);
+}
+}
+
