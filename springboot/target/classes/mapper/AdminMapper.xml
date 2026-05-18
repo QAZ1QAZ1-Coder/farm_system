@@ -13,12 +13,21 @@
     </select>
 
     <insert id="insert" parameterType="com.example.entity.Admin" useGeneratedKeys="true">
-        insert into admin(id, username, password, name, avatar, role)
-        values (#{id}, #{username}, #{password}, #{name}, #{avatar}, #{role})
+        insert into admin(id, username, password, name, avatar, role, phone, email)
+        values (#{id}, #{username}, #{password}, #{name}, #{avatar}, #{role}, #{phone}, #{email})
     </insert>
 
     <update id="updateById" parameterType="com.example.entity.Admin">
-        update admin set username = #{username}, password = #{password}, name = #{name}, avatar = #{avatar}, role = #{role}
+        update admin 
+        <set>
+            <if test="username != null and username != ''">username = #{username},</if>
+            <if test="password != null and password != ''">password = #{password},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="avatar != null and avatar != ''">avatar = #{avatar},</if>
+            <if test="role != null and role != ''">role = #{role},</if>
+            <if test="phone != null and phone != ''">phone = #{phone},</if>
+            <if test="email != null and email != ''">email = #{email},</if>
+        </set>
         where id = #{id}
     </update>
 

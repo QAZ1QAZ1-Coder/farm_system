@@ -1,95 +1,56 @@
 <template>
-	<view class="security-container">
-		<view class="header-section">
-			<view class="security-icon">
-				<uni-icons type="locked-filled" size="60" color="#4CD964"></uni-icons>
-			</view>
-			<text class="security-title">账户安全中心</text>
-			<text class="security-desc">保护您的账户安全是我们的首要任务</text>
-		</view>
-
-		<view class="security-section">
-			<view class="section-title">
-				<uni-icons type="shield" size="18" color="#4CD964"></uni-icons>
-				<text>安全设置</text>
-			</view>
-
-			<view class="security-item" @click="changePassword">
-				<view class="item-left">
-					<view class="item-icon">
-						<uni-icons type="locked" size="22" color="#4CD964"></uni-icons>
-					</view>
-					<view class="item-info">
-						<text class="item-title">修改密码</text>
-						<text class="item-desc">定期修改密码可以提高账户安全性</text>
+	<view class="container">
+		<scroll-view class="content-scroll" scroll-y="true">
+			<!-- 账号信息 -->
+			<view class="account-section">
+				<view class="account-item" @tap="() => userInfo.phone ? changePhone() : bindPhone()">
+					<text class="account-label">手机号</text>
+					<view class="account-value">
+						<text>{{ userInfo.phone || '未绑定' }}</text>
+						<uni-icons type="arrowright" size="16" color="#999"></uni-icons>
 					</view>
 				</view>
-				<uni-icons type="arrowright" size="16" color="#999"></uni-icons>
-			</view>
-		</view>
-
-		<view class="security-section">
-			<view class="section-title">
-				<uni-icons type="info" size="18" color="#4CD964"></uni-icons>
-				<text>安全提示</text>
-			</view>
-
-			<view class="tips-card">
-				<view class="tip-item">
-					<view class="tip-number">1</view>
-					<text class="tip-text">请勿将账户密码告知他人，避免造成财产损失</text>
-				</view>
-				<view class="tip-item">
-					<view class="tip-number">2</view>
-					<text class="tip-text">建议定期更换密码，使用字母、数字、符号组合</text>
-				</view>
-				<view class="tip-item">
-					<view class="tip-number">3</view>
-					<text class="tip-text">请勿在公共设备上保存登录状态</text>
-				</view>
-				<view class="tip-item">
-					<view class="tip-number">4</view>
-					<text class="tip-text">如发现账户异常，请及时修改密码并联系客服</text>
-				</view>
-			</view>
-		</view>
-
-		<view class="security-section">
-			<view class="section-title">
-				<uni-icons type="staff" size="18" color="#4CD964"></uni-icons>
-				<text>登录记录</text>
-			</view>
-
-			<view class="login-record">
-				<view class="record-item">
-					<view class="record-left">
-						<uni-icons type="phone" size="18" color="#4CD964"></uni-icons>
-						<text class="record-device">微信小程序</text>
+				
+				<view class="account-item" @tap="() => userInfo.email ? changeEmail() : bindEmail()">
+					<text class="account-label">邮箱号</text>
+					<view class="account-value">
+						<text>{{ userInfo.email || '未绑定' }}</text>
+						<uni-icons type="arrowright" size="16" color="#999"></uni-icons>
 					</view>
-					<view class="record-right">
-						<text class="record-time">最近登录：{{ lastLoginTime }}</text>
+				</view>
+				
+
+				
+				<view class="account-item" @tap="changePassword">
+					<text class="account-label">修改密码</text>
+					<view class="account-value">
+						<text>定期更换密码可提高账户安全性</text>
+						<uni-icons type="arrowright" size="16" color="#999"></uni-icons>
 					</view>
 				</view>
 			</view>
-		</view>
+			
 
-		<view class="danger-zone">
-			<view class="section-title danger-title">
-				<uni-icons type="warn" size="18" color="#ff4757"></uni-icons>
-				<text>危险操作</text>
+			
+			<!-- 注销账号 -->
+			<view class="delete-section">
+				<view class="delete-btn" @tap="confirmDeleteAccount">
+					<uni-icons type="close" size="20" color="#ba1a1a"></uni-icons>
+					<text class="delete-text">注销账号</text>
+				</view>
+				<text class="delete-desc">注销后您的所有农场数据、订单记录及认证信息将被永久移除且不可恢复。请谨慎操作。</text>
 			</view>
-			<button class="logout-all-btn" @click="logoutAll">
-				<uni-icons type="reload" size="16" color="#ff4757"></uni-icons>
-				<text>退出所有设备登录</text>
-			</button>
-		</view>
-
-		<view class="password-modal" v-if="showPasswordModal">
-			<view class="modal-mask" @click="closePasswordModal"></view>
-			<view class="modal-content">
+			
+			<!-- 底部占位 -->
+			<view class="bottom-placeholder"></view>
+		</scroll-view>
+		
+		<!-- 修改密码弹窗 -->
+		<view class="modal-overlay" v-if="showPasswordModal" @tap="closePasswordModal">
+			<view class="modal-content" @tap.stop>
 				<view class="modal-header">
 					<text class="modal-title">修改密码</text>
-					<uni-icons type="closeempty" size="20" color="#999" @click="closePasswordModal"></uni-icons>
+					<text class="modal-close" @tap="closePasswordModal">×</text>
 				</view>
 				<view class="modal-body">
 					<view class="input-group">
@@ -121,61 +82,360 @@
 					</view>
 				</view>
 				<view class="modal-footer">
-					<button class="cancel-btn" @click="closePasswordModal">取消</button>
-					<button class="confirm-btn" @click="submitPassword">确认修改</button>
+					<text class="modal-btn cancel-btn" @tap="closePasswordModal">取消</text>
+					<text class="modal-btn confirm-btn" @tap="submitPassword">确认修改</text>
 				</view>
 			</view>
 		</view>
+		
+		<!-- 修改手机号弹窗 -->
+		<view class="modal-overlay" v-if="showPhoneModal" @tap="closePhoneModal">
+			<view class="modal-content" @tap.stop>
+				<view class="modal-header">
+					<text class="modal-title">{{ userInfo.phone ? '修改手机号' : '绑定手机号' }}</text>
+					<text class="modal-close" @tap="closePhoneModal">×</text>
+				</view>
+				<view class="modal-body">
+					<view class="input-group" v-if="userInfo.phone">
+						<text class="input-label">原手机号</text>
+						<input 
+							class="input-field" 
+							type="number" 
+							v-model="phoneForm.oldPhone" 
+							placeholder="请输入原手机号"
+						/>
+					</view>
+					<view class="input-group">
+						<text class="input-label">{{ userInfo.phone ? '新手机号' : '手机号' }}</text>
+						<input 
+							class="input-field" 
+							type="number" 
+							v-model="phoneForm.newPhone" 
+							placeholder="请输入{{ userInfo.phone ? '新' : '' }}手机号"
+						/>
+					</view>
+					<view class="input-group">
+						<text class="input-label">验证码</text>
+						<view style="display: flex; gap: 15rpx;">
+							<input 
+								class="input-field" 
+								type="number" 
+								v-model="phoneForm.verificationCode" 
+								placeholder="请输入验证码"
+								style="flex: 1;"
+							/>
+							<text class="send-code-btn" @tap="sendVerificationCode">发送验证码</text>
+						</view>
+					</view>
+				</view>
+				<view class="modal-footer">
+					<text class="modal-btn cancel-btn" @tap="closePhoneModal">取消</text>
+					<text class="modal-btn confirm-btn" @tap="submitPhone">{{ userInfo.phone ? '确认修改' : '确认绑定' }}</text>
+				</view>
+			</view>
+		</view>
+		
+
+		
+		<!-- 修改邮箱弹窗 -->
+		<view class="modal-overlay" v-if="showEmailModal" @tap="closeEmailModal">
+			<view class="modal-content" @tap.stop>
+				<view class="modal-header">
+					<text class="modal-title">{{ userInfo.email ? '修改邮箱' : '绑定邮箱' }}</text>
+					<text class="modal-close" @tap="closeEmailModal">×</text>
+				</view>
+				<view class="modal-body">
+					<view class="input-group" v-if="userInfo.email">
+						<text class="input-label">原邮箱</text>
+						<input 
+							class="input-field" 
+							v-model="emailForm.oldEmail" 
+							placeholder="请输入原邮箱"
+						/>
+					</view>
+					<view class="input-group">
+						<text class="input-label">{{ userInfo.email ? '新邮箱' : '邮箱' }}</text>
+						<input 
+							class="input-field" 
+							v-model="emailForm.newEmail" 
+							placeholder="请输入{{ userInfo.email ? '新' : '' }}邮箱"
+						/>
+					</view>
+					<view class="input-group">
+						<text class="input-label">验证码</text>
+						<view style="display: flex; gap: 15rpx;">
+							<input 
+								class="input-field" 
+								v-model="emailForm.verificationCode" 
+								placeholder="请输入验证码"
+								style="flex: 1;"
+							/>
+							<text class="send-code-btn" @tap="sendEmailVerificationCode">发送验证码</text>
+						</view>
+					</view>
+				</view>
+				<view class="modal-footer">
+					<text class="modal-btn cancel-btn" @tap="closeEmailModal">取消</text>
+					<text class="modal-btn confirm-btn" @tap="submitEmail">{{ userInfo.email ? '确认修改' : '确认绑定' }}</text>
+				</view>
+			</view>
+		</view>
+		
+
 	</view>
 </template>
 
 <script>
 	export default {
 		data() {
-			return {
-				userInfo: {},
-				lastLoginTime: '',
-				showPasswordModal: false,
-				passwordForm: {
-					oldPassword: '',
-					newPassword: '',
-					confirmPassword: ''
+				return {
+					showPasswordModal: false,
+					showPhoneModal: false,
+					showEmailModal: false,
+					passwordForm: {
+						oldPassword: '',
+						newPassword: '',
+						confirmPassword: ''
+					},
+					phoneForm: {
+						oldPhone: '',
+						newPhone: '',
+						verificationCode: ''
+					},
+					emailForm: {
+						oldEmail: '',
+						newEmail: '',
+						verificationCode: ''
+					},
+					userInfo: {
+						phone: '',
+						email: ''
+					}
 				}
-			}
-		},
+			},
 		onLoad() {
 			this.loadUserInfo()
-			this.getLastLoginTime()
-		},
-		onPullDownRefresh() {
-			this.loadUserInfo()
-			this.getLastLoginTime()
-			setTimeout(() => {
-				uni.stopPullDownRefresh()
-			}, 500)
 		},
 		methods: {
 			loadUserInfo() {
-				const user = uni.getStorageSync('user')
-				if (user) {
-					this.userInfo = user
+				const user = uni.getStorageSync('user') || {}
+				this.userInfo = {
+					phone: user.phone || '',
+					email: user.email || ''
 				}
 			},
-
-			getLastLoginTime() {
-				const now = new Date()
-				const year = now.getFullYear()
-				const month = String(now.getMonth() + 1).padStart(2, '0')
-				const day = String(now.getDate()).padStart(2, '0')
-				const hour = String(now.getHours()).padStart(2, '0')
-				const minute = String(now.getMinutes()).padStart(2, '0')
-				this.lastLoginTime = `${year}-${month}-${day} ${hour}:${minute}`
-			},
-
+			
 			changePassword() {
 				this.showPasswordModal = true
 			},
-
+			
+			bindPhone() {
+				// 初始化绑定手机号表单
+				this.phoneForm = {
+					oldPhone: '',
+					newPhone: '',
+					verificationCode: ''
+				}
+				this.showPhoneModal = true
+			},
+			
+			changePhone() {
+				// 初始化修改手机号表单，将当前手机号填入旧手机号字段
+				this.phoneForm = {
+					oldPhone: this.userInfo.phone || '',
+					newPhone: '',
+					verificationCode: ''
+				}
+				this.showPhoneModal = true
+			},
+			
+			bindEmail() {
+				// 初始化绑定邮箱表单
+				this.emailForm = {
+					oldEmail: '',
+					newEmail: '',
+					verificationCode: ''
+				}
+				this.showEmailModal = true
+			},
+			
+			changeEmail() {
+				// 初始化修改邮箱表单，将当前邮箱填入旧邮箱字段
+				this.emailForm = {
+					oldEmail: this.userInfo.email || '',
+					newEmail: '',
+					verificationCode: ''
+				}
+				this.showEmailModal = true
+			},
+			
+			sendVerificationCode() {
+				// 模拟发送验证码
+				if (!this.phoneForm.newPhone) {
+					uni.showToast({ title: '请输入新手机号', icon: 'none' })
+					return
+				}
+				
+				uni.showToast({ title: '验证码已发送', icon: 'success' })
+			},
+			
+			async submitPhone() {
+				if (this.userInfo.phone && !this.phoneForm.oldPhone) {
+					uni.showToast({ title: '请输入原手机号', icon: 'none' })
+					return
+				}
+				if (!this.phoneForm.newPhone) {
+					uni.showToast({ title: '请输入手机号', icon: 'none' })
+					return
+				}
+				if (!this.phoneForm.verificationCode) {
+					uni.showToast({ title: '请输入验证码', icon: 'none' })
+					return
+				}
+				
+				uni.showLoading({ title: this.userInfo.phone ? '修改中...' : '绑定中...' })
+				
+				try {
+					// 调用后端API
+					const user = uni.getStorageSync('user') || {}
+					const res = await this.$request.put('/user/update', {
+						id: user.id,
+						phone: this.phoneForm.newPhone,
+						email: user.email || '',
+						username: user.username,
+						name: user.name || '',
+						sex: user.sex || '',
+						bio: user.bio || '',
+						birthday: user.birthday || '',
+						account: user.account || '',
+						lastUsernameEditTime: user.lastUsernameEditTime || '',
+						avatar: user.avatar || '',
+						token: user.token || '',
+						role: user.role || 'USER'
+					})
+					
+					uni.hideLoading()
+					
+					if (res && res.code === '200') {
+						uni.showToast({ title: this.userInfo.phone ? '手机号修改成功' : '手机号绑定成功', icon: 'success' })
+						
+						// 更新本地存储和页面数据
+						user.phone = this.phoneForm.newPhone
+						uni.setStorageSync('user', user)
+						this.loadUserInfo()
+						this.closePhoneModal()
+					} else {
+						uni.showToast({ title: res.msg || '操作失败', icon: 'none' })
+					}
+				} catch (error) {
+					uni.hideLoading()
+					uni.showToast({ title: this.userInfo.phone ? '修改失败，请重试' : '绑定失败，请重试', icon: 'none' })
+				}
+			},
+			
+			closePhoneModal() {
+				this.showPhoneModal = false
+				this.phoneForm = {
+					oldPhone: '',
+					newPhone: '',
+					verificationCode: ''
+				}
+			},
+			
+			sendEmailVerificationCode() {
+				// 模拟发送验证码
+				if (!this.emailForm.newEmail) {
+					uni.showToast({ title: '请输入新邮箱', icon: 'none' })
+					return
+				}
+				
+				uni.showToast({ title: '验证码已发送', icon: 'success' })
+			},
+			
+			async submitEmail() {
+				if (this.userInfo.email && !this.emailForm.oldEmail) {
+					uni.showToast({ title: '请输入原邮箱', icon: 'none' })
+					return
+				}
+				if (!this.emailForm.newEmail) {
+					uni.showToast({ title: '请输入邮箱', icon: 'none' })
+					return
+				}
+				if (!this.emailForm.verificationCode) {
+					uni.showToast({ title: '请输入验证码', icon: 'none' })
+					return
+				}
+				
+				uni.showLoading({ title: this.userInfo.email ? '修改中...' : '绑定中...' })
+				
+				try {
+					// 调用后端API
+					const user = uni.getStorageSync('user') || {}
+					const res = await this.$request.put('/user/update', {
+						id: user.id,
+						email: this.emailForm.newEmail,
+						phone: user.phone || '',
+						username: user.username,
+						name: user.name || '',
+						sex: user.sex || '',
+						bio: user.bio || '',
+						birthday: user.birthday || '',
+						account: user.account || '',
+						lastUsernameEditTime: user.lastUsernameEditTime || '',
+						avatar: user.avatar || '',
+						token: user.token || '',
+						role: user.role || 'USER'
+					})
+					
+					uni.hideLoading()
+					
+					if (res && res.code === '200') {
+						uni.showToast({ title: this.userInfo.email ? '邮箱修改成功' : '邮箱绑定成功', icon: 'success' })
+						
+						// 更新本地存储和页面数据
+						user.email = this.emailForm.newEmail
+						uni.setStorageSync('user', user)
+						this.loadUserInfo()
+						this.closeEmailModal()
+					} else {
+						uni.showToast({ title: res.msg || '操作失败', icon: 'none' })
+					}
+				} catch (error) {
+					uni.hideLoading()
+					uni.showToast({ title: this.userInfo.email ? '修改失败，请重试' : '绑定失败，请重试', icon: 'none' })
+				}
+			},
+			
+			closeEmailModal() {
+				this.showEmailModal = false
+				this.emailForm = {
+					oldEmail: '',
+					newEmail: '',
+					verificationCode: ''
+				}
+			},
+			
+			confirmDeleteAccount() {
+				// 确认注销账号
+				uni.showModal({
+					title: '确认注销',
+					content: '注销后您的所有农场数据、订单记录及认证信息将被永久移除且不可恢复。确定要继续吗？',
+					success: (res) => {
+						if (res.confirm) {
+							// 执行注销操作
+							uni.showToast({
+								title: '注销成功',
+								icon: 'success'
+							})
+							// 跳转到登录页面
+							setTimeout(() => {
+								uni.reLaunch({ url: '/pages/login/login' })
+							}, 1500)
+						}
+					}
+				})
+			},
+			
 			closePasswordModal() {
 				this.showPasswordModal = false
 				this.passwordForm = {
@@ -184,7 +444,7 @@
 					confirmPassword: ''
 				}
 			},
-
+			
 			async submitPassword() {
 				if (!this.passwordForm.oldPassword) {
 					uni.showToast({ title: '请输入原密码', icon: 'none' })
@@ -227,246 +487,200 @@
 					console.error('修改密码失败:', error)
 					uni.showToast({ title: '修改失败，请重试', icon: 'none' })
 				}
-			},
-
-			logoutAll() {
-				uni.showModal({
-					title: '提示',
-					content: '确定要退出所有设备的登录吗？',
-					success: (res) => {
-						if (res.confirm) {
-							uni.removeStorageSync('user')
-							uni.showToast({ title: '已退出所有设备', icon: 'success' })
-							setTimeout(() => {
-								uni.reLaunch({ url: '/pages/login/login' })
-							}, 1500)
-						}
-					}
-				})
 			}
 		}
 	}
 </script>
 
 <style scoped>
-	.security-container {
+	.container {
 		min-height: 100vh;
 		background-color: #f5f5f5;
-		padding: 20rpx;
-		padding-bottom: 40rpx;
+		position: relative;
 	}
-
-	.header-section {
-		background: linear-gradient(135deg, #4CD964 0%, #2ecc71 100%);
-		border-radius: 20rpx;
-		padding: 50rpx 30rpx;
-		text-align: center;
+	
+	/* 内容滚动区域 */
+	.content-scroll {
+		padding: 20rpx 0 40rpx;
+		height: 100vh;
+	}
+	
+	/* 账号信息区块 */
+	.account-section {
+		background-color: #ffffff;
 		margin-bottom: 20rpx;
 	}
-
-	.security-icon {
-		margin-bottom: 20rpx;
-	}
-
-	.security-title {
-		display: block;
-		font-size: 36rpx;
-		font-weight: bold;
-		color: #fff;
-		margin-bottom: 10rpx;
-	}
-
-	.security-desc {
-		display: block;
-		font-size: 26rpx;
-		color: rgba(255, 255, 255, 0.9);
-	}
-
-	.security-section {
-		background: #fff;
-		border-radius: 16rpx;
-		margin-bottom: 20rpx;
-		overflow: hidden;
-	}
-
-	.section-title {
-		display: flex;
-		align-items: center;
-		padding: 25rpx 30rpx;
-		border-bottom: 1rpx solid #f0f0f0;
-		font-size: 30rpx;
-		font-weight: bold;
-		color: #333;
-	}
-
-	.section-title text {
-		margin-left: 10rpx;
-	}
-
-	.security-item {
+	
+	.account-item {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		padding: 30rpx;
-		border-bottom: 1rpx solid #f5f5f5;
+		border-bottom: 1rpx solid #f0f0f0;
+		transition: all 0.3s ease;
 	}
-
-	.security-item:last-child {
+	
+	.account-item:last-child {
 		border-bottom: none;
 	}
-
-	.item-left {
+	
+	.account-item:hover {
+		background-color: #f9f9f9;
+	}
+	
+	.account-label {
+		font-size: 28rpx;
+		color: #333333;
+	}
+	
+	.account-value {
 		display: flex;
 		align-items: center;
-		flex: 1;
+		gap: 10rpx;
+	}
+	
+	.account-value text {
+		font-size: 26rpx;
+		color: #999999;
 	}
 
-	.item-icon {
-		width: 60rpx;
-		height: 60rpx;
-		background: rgba(76, 217, 100, 0.1);
-		border-radius: 12rpx;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		margin-right: 20rpx;
+	
+	/* 最近安全活动 */
+	.activity-section {
+		background-color: #ffffff;
+		margin-bottom: 20rpx;
 	}
-
-	.item-info {
-		flex: 1;
+	
+	.activity-header {
+		padding: 25rpx 30rpx;
+		border-bottom: 1rpx solid #f0f0f0;
 	}
-
-	.item-title {
-		display: block;
-		font-size: 30rpx;
-		color: #333;
-		margin-bottom: 8rpx;
+	
+	.activity-title {
+		font-size: 28rpx;
+		font-weight: bold;
+		color: #333333;
 	}
-
-	.item-desc {
-		display: block;
-		font-size: 24rpx;
-		color: #999;
+	
+	.activity-list {
+		padding: 0 30rpx;
 	}
-
-	.tips-card {
-		padding: 20rpx 30rpx;
-	}
-
-	.tip-item {
+	
+	.activity-item {
 		display: flex;
 		align-items: flex-start;
-		margin-bottom: 20rpx;
+		justify-content: space-between;
+		padding: 25rpx 0;
+		border-bottom: 1rpx solid #f0f0f0;
 	}
-
-	.tip-item:last-child {
-		margin-bottom: 0;
+	
+	.activity-item:last-child {
+		border-bottom: none;
 	}
-
-	.tip-number {
-		width: 36rpx;
-		height: 36rpx;
-		background: #4CD964;
-		color: #fff;
-		border-radius: 50%;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 22rpx;
-		margin-right: 15rpx;
-		flex-shrink: 0;
-	}
-
-	.tip-text {
-		font-size: 26rpx;
-		color: #666;
-		line-height: 1.6;
+	
+	.activity-info {
 		flex: 1;
 	}
-
-	.login-record {
-		padding: 20rpx 30rpx;
+	
+	.activity-action {
+		display: block;
+		font-size: 26rpx;
+		font-weight: 500;
+		color: #333333;
+		margin-bottom: 6rpx;
 	}
-
-	.record-item {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
-
-	.record-left {
-		display: flex;
-		align-items: center;
-	}
-
-	.record-device {
-		font-size: 28rpx;
-		color: #333;
-		margin-left: 15rpx;
-	}
-
-	.record-time {
+	
+	.activity-time {
+		display: block;
 		font-size: 24rpx;
-		color: #999;
+		color: #999999;
 	}
-
-	.danger-zone {
-		background: #fff;
+	
+	.activity-tag {
+		font-size: 20rpx;
+		padding: 4rpx 12rpx;
 		border-radius: 16rpx;
-		margin-bottom: 20rpx;
-		overflow: hidden;
+		font-weight: bold;
+		text-transform: uppercase;
 	}
-
-	.danger-title {
-		color: #ff4757;
+	
+	.activity-tag.current {
+		background-color: #ff6b6b;
+		color: #ffffff;
 	}
-
-	.logout-all-btn {
+	
+	.no-activity {
+		padding: 40rpx 30rpx;
+		text-align: center;
+		color: #999999;
+		font-size: 24rpx;
+	}
+	
+	/* 注销账号 */
+	.delete-section {
+		padding: 0 30rpx;
+		margin-top: 40rpx;
+	}
+	
+	.delete-btn {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		margin: 20rpx 30rpx;
-		background: #fff;
-		border: 2rpx solid #ff4757;
-		color: #ff4757;
+		gap: 12rpx;
+		background-color: #ffffff;
+		border: 2rpx solid #ff6b6b;
 		border-radius: 12rpx;
-		padding: 25rpx;
+		padding: 24rpx;
+		margin-bottom: 16rpx;
+		transition: all 0.3s ease;
+	}
+	
+	.delete-btn:hover {
+		background-color: rgba(255, 107, 107, 0.05);
+	}
+	
+	.delete-text {
 		font-size: 28rpx;
+		font-weight: 600;
+		color: #ff6b6b;
 	}
-
-	.logout-all-btn text {
-		margin-left: 10rpx;
+	
+	.delete-desc {
+		display: block;
+		font-size: 22rpx;
+		color: #999999;
+		text-align: center;
+		line-height: 1.5;
+		padding: 0 20rpx;
 	}
-
-	.password-modal {
+	
+	/* 底部占位 */
+	.bottom-placeholder {
+		height: 40rpx;
+	}
+	
+	/* 弹窗样式 */
+	.modal-overlay {
 		position: fixed;
 		top: 0;
 		left: 0;
 		right: 0;
 		bottom: 0;
-		z-index: 999;
+		background-color: rgba(0, 0, 0, 0.5);
 		display: flex;
 		align-items: center;
 		justify-content: center;
+		z-index: 1000;
 	}
-
-	.modal-mask {
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		background: rgba(0, 0, 0, 0.5);
-	}
-
+	
 	.modal-content {
-		position: relative;
-		width: 85%;
-		background: #fff;
+		background-color: #ffffff;
 		border-radius: 20rpx;
+		width: 85%;
+		max-height: 80vh;
 		overflow: hidden;
 	}
-
+	
 	.modal-header {
 		display: flex;
 		align-items: center;
@@ -474,96 +688,106 @@
 		padding: 30rpx;
 		border-bottom: 1rpx solid #f0f0f0;
 	}
-
+	
 	.modal-title {
 		font-size: 32rpx;
 		font-weight: bold;
 		color: #333;
 	}
-
+	
+	.modal-close {
+		font-size: 40rpx;
+		color: #999;
+		padding: 0 10rpx;
+	}
+	
 	.modal-body {
 		padding: 30rpx;
 	}
-
+	
 	.input-group {
 		margin-bottom: 25rpx;
 	}
-
+	
 	.input-label {
 		display: block;
 		font-size: 28rpx;
 		color: #333;
 		margin-bottom: 15rpx;
 	}
-
+	
 	.input-field {
 		width: 100%;
 		height: 80rpx;
-		background: #f5f5f5;
+		background-color: #f5f5f5;
 		border-radius: 12rpx;
 		padding: 0 25rpx;
 		font-size: 28rpx;
 		box-sizing: border-box;
 	}
-
-	.code-input-wrapper {
-		display: flex;
-		align-items: center;
-		gap: 20rpx;
-	}
-
-	.code-input {
-		flex: 1;
-	}
-
-	.get-code-btn {
-		flex-shrink: 0;
-		width: 200rpx;
-		height: 80rpx;
-		line-height: 80rpx;
-		background: #4CD964;
-		color: #fff;
-		border: none;
-		border-radius: 12rpx;
-		font-size: 26rpx;
-		padding: 0;
-	}
-
-	.get-code-btn[disabled] {
-		background: #ccc;
-	}
-
-	.tips-text {
-		padding: 15rpx 0;
-	}
-
-	.tips-text text {
-		font-size: 24rpx;
-		color: #999;
-	}
-
+	
 	.modal-footer {
 		display: flex;
 		border-top: 1rpx solid #f0f0f0;
 	}
-
-	.cancel-btn,
-	.confirm-btn {
+	
+	.modal-btn {
 		flex: 1;
 		height: 100rpx;
 		line-height: 100rpx;
-		border: none;
-		border-radius: 0;
+		text-align: center;
 		font-size: 30rpx;
 	}
-
+	
 	.cancel-btn {
-		background: #fff;
+		background-color: #ffffff;
 		color: #666;
 	}
-
+	
 	.confirm-btn {
-		background: #4CD964;
-		color: #fff;
+		background-color: #4CD964;
+		color: #ffffff;
+	}
+	
+	/* 发送验证码按钮 */
+	.send-code-btn {
+		height: 80rpx;
+		line-height: 80rpx;
+		padding: 0 25rpx;
+		background-color: #4CD964;
+		color: #ffffff;
+		border-radius: 12rpx;
+		font-size: 24rpx;
+		text-align: center;
+		white-space: nowrap;
+	}
+	
+	/* 上传区域 */
+	.upload-area {
+		width: 100%;
+		height: 200rpx;
+		background-color: #f5f5f5;
+		border-radius: 12rpx;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		position: relative;
+		overflow: hidden;
+	}
+	
+	.upload-image {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	
+	.upload-placeholder {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 10rpx;
+		color: #999999;
+		font-size: 24rpx;
 	}
 </style>

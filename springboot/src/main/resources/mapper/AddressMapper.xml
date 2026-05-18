@@ -22,12 +22,27 @@
     </update>
 
     <!-- 查询用户的所有地址 -->
-    <select id="selectByUserId" resultType="com.example.entity.Address">
-        select id, user_id as userId, consignee, phone, province, city, district, detail, is_default as isDefault, create_time, update_time
+    <select id="selectByUserId" resultMap="AddressMap">
+        select id, user_id, consignee, phone, province, city, district, detail, is_default, create_time, update_time
         from address
         where user_id = #{userId}
         order by is_default desc, update_time desc
     </select>
+
+    <!-- 定义地址结果映射 -->
+    <resultMap id="AddressMap" type="com.example.entity.Address">
+        <id property="id" column="id" />
+        <result property="userId" column="user_id" />
+        <result property="consignee" column="consignee" />
+        <result property="phone" column="phone" />
+        <result property="province" column="province" />
+        <result property="city" column="city" />
+        <result property="district" column="district" />
+        <result property="detail" column="detail" />
+        <result property="isDefault" column="is_default" />
+        <result property="createTime" column="create_time" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
 
     <!-- 查询所有地址（管理员专用） -->
     <select id="selectAllWithUser" resultMap="AddressWithUserMap">

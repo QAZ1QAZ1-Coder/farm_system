@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.MessageMapper">
+
+    <select id="selectAll" resultType="com.example.entity.Message">
+        select * from message
+        <where>
+            is_deleted = 0
+            <if test="type != null and type != ''">
+                <choose>
+                    <when test="type.indexOf(',') >= 0">
+                        and type in
+                        <foreach item="t" collection="type.split(',')" open="(" separator="," close=")">#{t}</foreach>
+                    </when>
+                    <otherwise>
+                        and type = #{type}
+                    </otherwise>
+                </choose>
+            </if>
+            <if test="typeList != null and typeList.size() > 0">
+                and type in
+                <foreach item="t" collection="typeList" open="(" separator="," close=")">#{t}</foreach>
+            </if>
+            <if test="senderId != null"> and sender_id = #{senderId}</if>
+            <if test="senderType != null and senderType != ''"> and sender_type = #{senderType}</if>
+            <if test="receiverId != null"> and receiver_id = #{receiverId}</if>
+            <if test="receiverType != null and receiverType != ''"> and receiver_type = #{receiverType}</if>
+            <if test="isRead != null"> and is_read = #{isRead}</if>
+            <if test="relatedType != null and relatedType != ''"> and related_type = #{relatedType}</if>
+        </where>
+        order by create_time desc
+    </select>
+
+    <insert id="insert" parameterType="com.example.entity.Message" useGeneratedKeys="true" keyProperty="id">
+        insert into message(title, content, type, sender_id, sender_type, sender_name,
+                            receiver_id, receiver_type, related_id, related_type,
+                            action_url, is_read, priority, send_type, is_deleted, create_time)
+        values (#{title}, #{content}, #{type}, #{senderId}, #{senderType}, #{senderName},
+                #{receiverId}, #{receiverType}, #{relatedId}, #{relatedType},
+                #{actionUrl}, #{isRead}, #{priority}, #{sendType}, 0, #{createTime})
+    </insert>
+
+    <insert id="insertBatch" parameterType="java.util.List">
+        insert into message(title, content, type, sender_id, sender_type, sender_name,
+                            receiver_id, receiver_type, related_id, related_type,
+                            action_url, is_read, priority, send_type, is_deleted)
+        values
+        <foreach collection="list" item="msg" separator=",">
+            (#{msg.title}, #{msg.content}, #{msg.type}, #{msg.senderId}, #{msg.senderType}, #{msg.senderName},
+             #{msg.receiverId}, #{msg.receiverType}, #{msg.relatedId}, #{msg.relatedType},
+             #{msg.actionUrl}, #{msg.isRead}, #{msg.priority}, #{msg.sendType}, 0)
+        </foreach>
+    </insert>
+
+    <update id="updateById" parameterType="com.example.entity.Message">
+        update message set title = #{title}, content = #{content}, type = #{type},
+                           sender_id = #{senderId}, sender_type = #{senderType}, sender_name = #{senderName},
+                           receiver_id = #{receiverId}, receiver_type = #{receiverType},
+                           related_id = #{relatedId}, related_type = #{relatedType},
+                           action_url = #{actionUrl}, is_read = #{isRead},
+                           priority = #{priority}, send_type = #{sendType}
+        where id = #{id}
+    </update>
+
+    <select id="selectAnnouncements" resultType="com.example.entity.Message">
+        select * from message
+        <where>
+            is_deleted = 0
+            and receiver_id is null
+            and receiver_type = #{receiverType}
+        </where>
+        order by create_time desc
+    </select>
+
+</mapper>

@@ -8,7 +8,7 @@
 
 		<view class="intro-section">
 			<view class="section-title">
-				<uni-icons type="hand-up" size="20" color="#4CD964"></uni-icons>
+				<uni-icons type="hand-up" size="20" color="#0f5238"></uni-icons>
 				<text>项目介绍</text>
 			</view>
 			<view class="intro-content">
@@ -16,21 +16,20 @@
 					助农·农产品销售系统是一款专注于农产品销售的电商平台，致力于连接农户与消费者，打破传统农产品销售的地域限制，让新鲜、优质的农产品能够直接送达消费者手中。
 				</text>
 				<text class="intro-text">
-					我们秉承"助农惠农、品质至上"的理念，通过互联网技术帮助农民拓宽销售渠道，增加收入，同时让城市居民能够购买到放心、实惠的农产品，实现农户与消费者的双赢。
-				</text>
+					我们秉承"助农惠农、品质至的理念，通过互联网技术帮助农民拓宽销售渠道，增加收入，同时让城市居民能够购买到放心、实惠的农产品，实现农户与消费者的双赢				</text>
 			</view>
 		</view>
 
 		<view class="feature-section">
 			<view class="section-title">
-				<uni-icons type="star" size="20" color="#4CD964"></uni-icons>
+				<uni-icons type="star" size="20" color="#0f5238"></uni-icons>
 				<text>核心功能</text>
 			</view>
 			<view class="feature-list">
 				<view class="feature-item">
 					<view class="feature-icon">
-						<uni-icons type="shop" size="24" color="#4CD964"></uni-icons>
-					</view>
+					<uni-icons type="shop" size="24" color="#0f5238"></uni-icons>
+				</view>
 					<view class="feature-info">
 						<text class="feature-title">农产品展示</text>
 						<text class="feature-desc">新鲜蔬菜、水果、农副产品等一站式购买</text>
@@ -38,8 +37,8 @@
 				</view>
 				<view class="feature-item">
 					<view class="feature-icon">
-						<uni-icons type="cart" size="24" color="#4CD964"></uni-icons>
-					</view>
+					<uni-icons type="cart" size="24" color="#0f5238"></uni-icons>
+				</view>
 					<view class="feature-info">
 						<text class="feature-title">购物车管理</text>
 						<text class="feature-desc">便捷的购物车功能，随时管理心仪商品</text>
@@ -47,8 +46,8 @@
 				</view>
 				<view class="feature-item">
 					<view class="feature-icon">
-						<uni-icons type="wallet" size="24" color="#4CD964"></uni-icons>
-					</view>
+					<uni-icons type="wallet" size="24" color="#0f5238"></uni-icons>
+				</view>
 					<view class="feature-info">
 						<text class="feature-title">安全支付</text>
 						<text class="feature-desc">支持多种支付方式，交易安全有保障</text>
@@ -56,8 +55,8 @@
 				</view>
 				<view class="feature-item">
 					<view class="feature-icon">
-						<uni-icons type="location" size="24" color="#4CD964"></uni-icons>
-					</view>
+					<uni-icons type="location" size="24" color="#0f5238"></uni-icons>
+				</view>
 					<view class="feature-info">
 						<text class="feature-title">配送服务</text>
 						<text class="feature-desc">完善的物流配送体系，新鲜直达</text>
@@ -68,7 +67,7 @@
 
 		<view class="advantage-section">
 			<view class="section-title">
-				<uni-icons type="medal" size="20" color="#4CD964"></uni-icons>
+				<uni-icons type="medal" size="20" color="#0f5238"></uni-icons>
 				<text>平台优势</text>
 			</view>
 			<view class="advantage-grid">
@@ -105,45 +104,43 @@
 
 		<view class="contact-section">
 			<view class="section-title">
-				<uni-icons type="phone" size="20" color="#4CD964"></uni-icons>
+				<uni-icons type="phone" size="20" color="#0f5238"></uni-icons>
 				<text>联系我们</text>
 			</view>
 			<view class="contact-list">
 				<view class="contact-item">
-					<uni-icons type="phone-filled" size="20" color="#4CD964"></uni-icons>
+					<uni-icons type="phone-filled" size="20" color="#0f5238"></uni-icons>
 					<text class="contact-label">客服热线：</text>
 					<text class="contact-value">13541645447</text>
 				</view>
 				<view class="contact-item">
-					<uni-icons type="email-filled" size="20" color="#4CD964"></uni-icons>
+					<uni-icons type="email-filled" size="20" color="#0f5238"></uni-icons>
 					<text class="contact-label">电子邮箱：</text>
 					<text class="contact-value">2442429241@qq.com</text>
 				</view>
 				<view class="contact-item">
-					<uni-icons type="location-filled" size="20" color="#4CD964"></uni-icons>
+					<uni-icons type="location-filled" size="20" color="#0f5238"></uni-icons>
 					<text class="contact-label">公司地址：</text>
 					<text class="contact-value">四川省成都市</text>
 				</view>
 				<view class="contact-item">
-					<uni-icons type="clock" size="20" color="#4CD964"></uni-icons>
+					<uni-icons type="clock" size="20" color="#0f5238"></uni-icons>
 					<text class="contact-label">工作时间：</text>
-					<text class="contact-value">周一至周日 9:00-21:00</text>
+					<text class="contact-value">周一至周9:00-21:00</text>
 				</view>
 			</view>
 		</view>
 
 		<view class="team-section">
 			<view class="section-title">
-				<uni-icons type="staff" size="20" color="#4CD964"></uni-icons>
+				<uni-icons type="staff" size="20" color="#0f5238"></uni-icons>
 				<text>开发团队</text>
 			</view>
 			<view class="team-content">
 				<text class="team-text">
-					本系统由JavaEE课程学习小组开发，采用Spring Boot 3 + Vue 3 + 微信小程序技术栈，是一个完整的农产品电商平台解决方案。
-				</text>
+					本系统由JavaEE课程学习小组开发，采用Spring Boot 3 + Vue 3 + 微信小程序技术栈，是一个完整的农产品电商平台解决方案				</text>
 				<text class="team-text">
-					项目涵盖用户管理、商品管理、购物车、订单管理、地址管理等核心功能，旨在为用户提供便捷、安全的农产品购买体验。
-				</text>
+					项目涵盖用户管理、商品管理、购物车、订单管理、地址管理等核心功能，旨在为用户提供便捷、安全的农产品购买体验				</text>
 			</view>
 		</view>
 
@@ -207,13 +204,13 @@
 <style scoped>
 	.about-container {
 		min-height: 100vh;
-		background-color: #f5f5f5;
+		background-color: #fafaf5;
 		padding: 20rpx;
 		padding-bottom: 40rpx;
 	}
 
 	.header-section {
-		background: linear-gradient(135deg, #4CD964 0%, #2ecc71 100%);
+		background: linear-gradient(135deg, #0f5238 0%, #2d6a4f 100%);
 		border-radius: 20rpx;
 		padding: 60rpx 30rpx;
 		text-align: center;
@@ -258,7 +255,7 @@
 		border-bottom: 1rpx solid #f0f0f0;
 		font-size: 30rpx;
 		font-weight: bold;
-		color: #333;
+		color: #1a1c19;
 	}
 
 	.section-title text {
@@ -272,7 +269,7 @@
 	.intro-text {
 		display: block;
 		font-size: 28rpx;
-		color: #666;
+		color: #404943;
 		line-height: 1.8;
 		margin-bottom: 20rpx;
 		text-indent: 2em;
@@ -290,7 +287,7 @@
 		display: flex;
 		align-items: center;
 		padding: 20rpx 0;
-		border-bottom: 1rpx solid #f5f5f5;
+		border-bottom: 1rpx solid #f4f4ef;
 	}
 
 	.feature-item:last-child {
@@ -300,7 +297,7 @@
 	.feature-icon {
 		width: 80rpx;
 		height: 80rpx;
-		background: rgba(76, 217, 100, 0.1);
+		background: #f0fdf4;
 		border-radius: 16rpx;
 		display: flex;
 		align-items: center;
@@ -315,7 +312,7 @@
 	.feature-title {
 		display: block;
 		font-size: 30rpx;
-		color: #333;
+		color: #1a1c19;
 		font-weight: 500;
 		margin-bottom: 8rpx;
 	}
@@ -323,7 +320,7 @@
 	.feature-desc {
 		display: block;
 		font-size: 24rpx;
-		color: #999;
+		color: #707973;
 	}
 
 	.advantage-grid {
@@ -334,7 +331,7 @@
 	}
 
 	.advantage-item {
-		background: #f8f9fa;
+		background: #f4f4ef;
 		border-radius: 16rpx;
 		padding: 30rpx 20rpx;
 		text-align: center;
@@ -343,7 +340,7 @@
 	.advantage-icon {
 		width: 80rpx;
 		height: 80rpx;
-		background: linear-gradient(135deg, #4CD964 0%, #2ecc71 100%);
+		background: linear-gradient(135deg, #0f5238 0%, #2d6a4f 100%);
 		border-radius: 50%;
 		display: flex;
 		align-items: center;
@@ -352,21 +349,21 @@
 	}
 
 	.advantage-icon.quality {
-		background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+		background: linear-gradient(135deg, #10b981 0%, #059669 100%);
 	}
 
 	.advantage-icon.price {
-		background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+		background: linear-gradient(135deg, #723800 0%, #582d00 100%);
 	}
 
 	.advantage-icon.service {
-		background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+		background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
 	}
 
 	.advantage-title {
 		display: block;
 		font-size: 28rpx;
-		color: #333;
+		color: #1a1c19;
 		font-weight: bold;
 		margin-bottom: 8rpx;
 	}
@@ -374,7 +371,7 @@
 	.advantage-desc {
 		display: block;
 		font-size: 22rpx;
-		color: #999;
+		color: #707973;
 	}
 
 	.contact-list {
@@ -385,7 +382,7 @@
 		display: flex;
 		align-items: center;
 		padding: 20rpx 0;
-		border-bottom: 1rpx solid #f5f5f5;
+		border-bottom: 1rpx solid #f4f4ef;
 	}
 
 	.contact-item:last-child {
@@ -394,13 +391,13 @@
 
 	.contact-label {
 		font-size: 28rpx;
-		color: #666;
+		color: #404943;
 		margin-left: 15rpx;
 	}
 
 	.contact-value {
 		font-size: 28rpx;
-		color: #333;
+		color: #1a1c19;
 	}
 
 	.team-content {
@@ -410,7 +407,7 @@
 	.team-text {
 		display: block;
 		font-size: 28rpx;
-		color: #666;
+		color: #404943;
 		line-height: 1.8;
 		margin-bottom: 20rpx;
 		text-indent: 2em;
@@ -428,7 +425,7 @@
 	.copyright-text {
 		display: block;
 		font-size: 24rpx;
-		color: #999;
+		color: #707973;
 		line-height: 1.8;
 	}
 
@@ -441,12 +438,12 @@
 
 	.link-item {
 		font-size: 26rpx;
-		color: #4CD964;
+		color: #0f5238;
 	}
 
 	.link-divider {
 		font-size: 26rpx;
-		color: #ddd;
+		color: #e8e8e3;
 		margin: 0 20rpx;
 	}
 </style>

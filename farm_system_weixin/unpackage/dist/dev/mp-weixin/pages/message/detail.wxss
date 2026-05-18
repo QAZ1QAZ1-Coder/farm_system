@@ -1,0 +1,168 @@
+
+.container.data-v-5fe0c721 {
+	min-height: 100vh;
+	background-color: #f5f7f2;
+}
+
+/* 加载中 */
+.loading-wrap.data-v-5fe0c721 {
+	padding: 200rpx 0;
+}
+
+/* 消息详情 */
+.detail-wrap.data-v-5fe0c721 {
+	padding: 32rpx;
+}
+
+/* 消息头部 */
+.detail-header.data-v-5fe0c721 {
+	background-color: #ffffff;
+	border-radius: 24rpx;
+	padding: 36rpx;
+	margin-bottom: 24rpx;
+	box-shadow: 0 2rpx 12rpx rgba(15, 82, 56, 0.04);
+}
+.type-tag.data-v-5fe0c721 {
+	display: inline-flex;
+	padding: 6rpx 20rpx;
+	border-radius: 20rpx;
+	margin-bottom: 20rpx;
+}
+.tag-ORDER.data-v-5fe0c721 {
+	background-color: #e6f7e9;
+}
+.tag-NOTICE.data-v-5fe0c721 {
+	background-color: #fff7e6;
+}
+.tag-AUDIT.data-v-5fe0c721 {
+	background-color: #e6f7ff;
+}
+.tag-DELIVERY.data-v-5fe0c721 {
+	background-color: #f0f9eb;
+}
+.tag-ACTIVITY.data-v-5fe0c721 {
+	background-color: #fff1f0;
+}
+.type-text.data-v-5fe0c721 {
+	font-size: 24rpx;
+	font-weight: 600;
+}
+.tag-ORDER .type-text.data-v-5fe0c721 {
+	color: #389e0d;
+}
+.tag-NOTICE .type-text.data-v-5fe0c721 {
+	color: #d48806;
+}
+.tag-AUDIT .type-text.data-v-5fe0c721 {
+	color: #1890ff;
+}
+.tag-DELIVERY .type-text.data-v-5fe0c721 {
+	color: #389e0d;
+}
+.tag-ACTIVITY .type-text.data-v-5fe0c721 {
+	color: #cf1322;
+}
+.detail-title.data-v-5fe0c721 {
+	font-size: 36rpx;
+	font-weight: 700;
+	color: #1a1c19;
+	line-height: 1.5;
+	display: block;
+	margin-bottom: 20rpx;
+}
+.detail-meta.data-v-5fe0c721 {
+	display: flex;
+	flex-direction: column;
+	gap: 8rpx;
+}
+.meta-time.data-v-5fe0c721 {
+	font-size: 26rpx;
+	color: #9ca396;
+}
+.meta-sender.data-v-5fe0c721 {
+	font-size: 24rpx;
+	color: #9ca396;
+}
+
+/* 消息正文 */
+.detail-body.data-v-5fe0c721 {
+	background-color: #ffffff;
+	border-radius: 24rpx;
+	padding: 36rpx;
+	margin-bottom: 24rpx;
+	box-shadow: 0 2rpx 12rpx rgba(15, 82, 56, 0.04);
+}
+.body-text.data-v-5fe0c721 {
+	font-size: 30rpx;
+	color: #333333;
+	line-height: 1.8;
+	word-break: break-all;
+}
+
+/* 关联订单 */
+.related-info.data-v-5fe0c721 {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	background-color: #ffffff;
+	border-radius: 24rpx;
+	padding: 28rpx 36rpx;
+	margin-bottom: 24rpx;
+	box-shadow: 0 2rpx 12rpx rgba(15, 82, 56, 0.04);
+}
+.related-left.data-v-5fe0c721 {
+	display: flex;
+	align-items: center;
+	gap: 12rpx;
+}
+.related-text.data-v-5fe0c721 {
+	font-size: 28rpx;
+	color: #389e0d;
+	font-weight: 500;
+}
+
+/* 底部操作 */
+.detail-actions.data-v-5fe0c721 {
+	display: flex;
+	justify-content: center;
+	padding: 40rpx 0;
+}
+.action-btn.data-v-5fe0c721 {
+	display: flex;
+	align-items: center;
+	gap: 8rpx;
+	padding: 20rpx 48rpx;
+	border-radius: 40rpx;
+	background-color: #ffffff;
+	box-shadow: 0 2rpx 12rpx rgba(15, 82, 56, 0.06);
+}
+.delete-btn.data-v-5fe0c721:active {
+	background-color: #fff1f0;
+}
+.action-text.data-v-5fe0c721 {
+	font-size: 28rpx;
+	font-weight: 500;
+}
+.delete-text.data-v-5fe0c721 {
+	color: #e74c3c;
+}
+
+/* 空状态 */
+.empty-state.data-v-5fe0c721 {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 200rpx 0;
+}
+.empty-title.data-v-5fe0c721 {
+	font-size: 32rpx;
+	color: #5a6656;
+	font-weight: 600;
+	margin-top: 32rpx;
+	margin-bottom: 12rpx;
+}
+.empty-desc.data-v-5fe0c721 {
+	font-size: 26rpx;
+	color: #9ca396;
+}

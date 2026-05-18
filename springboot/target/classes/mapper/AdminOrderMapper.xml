@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.AdminOrderMapper">
+
+    <resultMap id="OrderListVOMap" type="com.example.entity.AdminOrderListVO">
+        <id column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="shop_name" property="shopName"/>
+        <result column="buyer_nickname" property="buyerNickname"/>
+        <result column="goods_summary" property="goodsSummary"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="merchant_id" property="merchantId"/>
+        <result column="user_id" property="userId"/>
+    </resultMap>
+
+    <select id="selectOrderList" resultMap="OrderListVOMap">
+        SELECT 
+            o.id,
+            o.order_no,
+            COALESCE(m.shop_name, '平台自营') as shop_name,
+            COALESCE(u.name, u.username, '未知用户') as buyer_nickname,
+            o.total_amount,
+            o.status,
+            o.time as create_time,
+            o.merchant_id,
+            o.user_id,
+            CASE 
+                WHEN COUNT(oi.id) = 0 THEN COALESCE(g.name, '-')
+                WHEN COUNT(oi.id) = 1 THEN MAX(oi.goods_name)
+                ELSE CONCAT(MAX(oi.goods_name), '等', COUNT(oi.id), '件')
+            END as goods_summary
+        FROM orders o
+        LEFT JOIN merchant m ON o.merchant_id = m.id
+        LEFT JOIN user u ON o.user_id = u.id
+        LEFT JOIN order_item oi ON o.id = oi.order_id
+        LEFT JOIN goods g ON o.goods_id = g.id
+        <where>
+            <if test="status != null and status != ''">
+                AND o.status = #{status}
+            </if>
+            <if test="shopName != null and shopName != ''">
+                AND (m.shop_name LIKE CONCAT('%', #{shopName}, '%') OR (o.merchant_id IS NULL AND '平台自营' LIKE CONCAT('%', #{shopName}, '%')))
+            </if>
+            <if test="startTime != null and startTime != ''">
+                AND o.time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND o.time &lt;= #{endTime}
+            </if>
+            <if test="orderNo != null and orderNo != ''">
+                AND o.order_no LIKE CONCAT('%', #{orderNo}, '%')
+            </if>
+            <if test="buyerName != null and buyerName != ''">
+                AND (u.name LIKE CONCAT('%', #{buyerName}, '%') OR u.username LIKE CONCAT('%', #{buyerName}, '%'))
+            </if>
+        </where>
+        GROUP BY o.id, o.order_no, o.total_amount, o.status, o.time, o.merchant_id, o.user_id, 
+                 m.shop_name, u.name, u.username, g.name
+        ORDER BY o.time DESC
+    </select>
+
+    <select id="countOrderList" resultType="int">
+        SELECT COUNT(DISTINCT o.id)
+        FROM orders o
+        LEFT JOIN merchant m ON o.merchant_id = m.id
+        LEFT JOIN user u ON o.user_id = u.id
+        <where>
+            <if test="status != null and status != ''">
+                AND o.status = #{status}
+            </if>
+            <if test="shopName != null and shopName != ''">
+                AND (m.shop_name LIKE CONCAT('%', #{shopName}, '%') OR (o.merchant_id IS NULL AND '平台自营' LIKE CONCAT('%', #{shopName}, '%')))
+            </if>
+            <if test="startTime != null and startTime != ''">
+                AND o.time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND o.time &lt;= #{endTime}
+            </if>
+            <if test="orderNo != null and orderNo != ''">
+                AND o.order_no LIKE CONCAT('%', #{orderNo}, '%')
+            </if>
+            <if test="buyerName != null and buyerName != ''">
+                AND (u.name LIKE CONCAT('%', #{buyerName}, '%') OR u.username LIKE CONCAT('%', #{buyerName}, '%'))
+            </if>
+        </where>
+    </select>
+
+    <select id="selectOrderDetailById" resultType="com.example.entity.Orders">
+        SELECT 
+            o.*,
+            COALESCE(g.name, '-') as goodsName,
+            COALESCE(g.img, '') as goodsImg,
+            u.name as userName,
+            u.username as userUsername,
+            a.consignee,
+            a.phone,
+            a.province,
+            a.city,
+            a.district,
+            a.detail as addressDetail,
+            CONCAT(a.consignee, ' ', a.phone, ' ', a.province, a.city, a.district, a.detail) as addressInfo,
+            COALESCE(g.price, COALESCE(o.total_amount / NULLIF(o.num, 0), 0)) as price,
+            COALESCE(g.price * o.num, o.total_amount, 0) as total,
+            COALESCE(g.specials, '') as specials,
+            COALESCE(g.unit, '') as unit,
+            COALESCE(m.shop_name, '平台自营') as merchantName,
+            m.logo as merchantLogo,
+            m.address as merchantAddress
+        FROM orders o
+        LEFT JOIN goods g ON o.goods_id = g.id
+        LEFT JOIN user u ON o.user_id = u.id
+        LEFT JOIN address a ON o.address_id = a.id
+        LEFT JOIN merchant m ON o.merchant_id = m.id
+        WHERE o.id = #{id}
+    </select>
+
+    <update id="updateOrderStatus">
+        UPDATE orders 
+        SET status = #{status}
+        <if test="refundTime != null">
+            , refund_time = #{refundTime}
+        </if>
+        <if test="refundReason != null">
+            , refund_reason = #{refundReason}
+        </if>
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateOrderCancelType">
+        UPDATE orders 
+        SET cancel_type = #{cancelType}
+        WHERE id = #{id}
+    </update>
+
+</mapper>

@@ -5,20 +5,53 @@
 <mapper namespace="com.example.mapper.CategoryMapper">
 
     <select id="selectAll" resultType="com.example.entity.Category">
-        select * from category
+        select c.*,
+               (select count(*) from goods g where g.category_id = c.id) as productCount,
+               p.name as parentName
+        from category c
+        left join category p on c.parent_id = p.id
         <where>
-            <if test="name != null"> and name like concat('%', #{name}, '%')</if>
+            <if test="name != null and name != ''"> and c.name like concat('%', #{name}, '%')</if>
+            <if test="status != null and status != ''"> and c.status = #{status}</if>
+            <if test="parentId != null"> and c.parent_id = #{parentId}</if>
         </where>
-        order by id
+        order by c.sort_order desc, c.id
+    </select>
+
+    <select id="selectActiveCategories" resultType="com.example.entity.Category">
+        select c.*,
+               (select count(*) from goods g where g.category_id = c.id) as productCount
+        from category c
+        where c.status = 'active'
+        order by c.sort_order desc, c.id
+    </select>
+
+    <!-- 商家专用：按merchant_id过滤商品数量 -->
+    <select id="selectActiveCategoriesByMerchant" resultType="com.example.entity.Category">
+        select c.*,
+               (select count(*) from goods g 
+                where g.merchant_id = #{merchantId} 
+                  and g.category_id = c.id) as productCount,
+               p.name as parentName
+        from category c
+        left join category p on c.parent_id = p.id
+        where c.status = 'active'
+        order by c.sort_order desc, c.id
     </select>
 
     <insert id="insert" parameterType="com.example.entity.Category" useGeneratedKeys="true">
-        insert into category(id,name )
-        values (#{id}, #{name})
+        insert into category(name, icon, description, status, parent_id, sort_order)
+        values (#{name}, #{icon}, #{description}, #{status}, #{parentId}, #{sortOrder})
     </insert>
 
     <update id="updateById" parameterType="com.example.entity.Category">
-        update category set name = #{name}
+        update category set
+            name = #{name},
+            icon = #{icon},
+            description = #{description},
+            status = #{status},
+            parent_id = #{parentId},
+            sort_order = #{sortOrder}
         where id = #{id}
     </update>
 

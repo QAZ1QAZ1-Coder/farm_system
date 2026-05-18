@@ -1,0 +1,1 @@
+import"./StatCard.vue_vue_type_style_index_0_scoped_a1c44249_lang-48bb5035.js";import{_ as s,o as a,b as t,d as r,aC as o}from"./index-b68ab306.js";const c={},n={class:"saas-filter-bar"},d={class:"saas-filter-row"};function _(e,i){return a(),t("div",n,[r("div",d,[o(e.$slots,"default",{},void 0,!0)])])}const p=s(c,[["render",_],["__scopeId","data-v-32ca4b8f"]]);export{p as F};

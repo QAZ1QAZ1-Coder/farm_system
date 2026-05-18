@@ -2,7 +2,7 @@ package com.example.entity;
 
 /**
  * 管理员
-*/
+ */
 public class Admin extends Account {
 
     /** ID */
@@ -17,6 +17,8 @@ public class Admin extends Account {
     private String avatar;
     /** 角色标识 */
     private String role;
+    private String phone;
+    private String email;
 
     @Override
     public Integer getId() {

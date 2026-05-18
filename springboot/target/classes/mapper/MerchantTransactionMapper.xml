@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.MerchantTransactionMapper">
+
+    <resultMap id="MerchantTransactionResult" type="com.example.entity.MerchantTransaction">
+        <id property="id" column="id" />
+        <result property="merchantId" column="merchant_id" />
+        <result property="type" column="type" />
+        <result property="amount" column="amount" />
+        <result property="status" column="status" />
+        <result property="title" column="title" />
+        <result property="subtitle" column="subtitle" />
+        <result property="goodsImg" column="goods_img" />
+        <result property="orderId" column="order_id" />
+        <result property="withdrawType" column="withdraw_type" />
+        <result property="failReason" column="fail_reason" />
+        <result property="remark" column="remark" />
+        <result property="transactionTime" column="transaction_time" />
+        <result property="createTime" column="create_time" />
+    </resultMap>
+
+    <select id="getByMerchantId" resultMap="MerchantTransactionResult">
+        SELECT * FROM merchant_transaction 
+        WHERE merchant_id = #{merchantId}
+        ORDER BY transaction_time DESC
+        LIMIT #{size} OFFSET #{page}
+    </select>
+
+    <select id="countByMerchantId" resultType="int">
+        SELECT COUNT(*) FROM merchant_transaction 
+        WHERE merchant_id = #{merchantId}
+    </select>
+
+    <insert id="create">
+        INSERT INTO merchant_transaction (
+            merchant_id,
+            type,
+            amount,
+            status,
+            title,
+            subtitle,
+            goods_img,
+            order_id,
+            withdraw_type,
+            transaction_time,
+            create_time
+        ) VALUES (
+            #{merchantId},
+            #{type},
+            #{amount},
+            #{status},
+            #{title},
+            #{subtitle},
+            #{goodsImg},
+            #{orderId},
+            #{withdrawType},
+            #{transactionTime},
+            NOW()
+        )
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE merchant_transaction 
+        SET status = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatusWithReason">
+        UPDATE merchant_transaction 
+        SET status = #{status},
+            fail_reason = #{failReason}
+        WHERE id = #{id}
+    </update>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO merchant_transaction (
+            merchant_id,
+            type,
+            amount,
+            status,
+            title,
+            subtitle,
+            goods_img,
+            order_id,
+            withdraw_type,
+            remark,
+            transaction_time,
+            create_time
+        ) VALUES (
+            #{merchantId},
+            #{type},
+            #{amount},
+            #{status},
+            #{title},
+            #{subtitle},
+            #{goodsImg},
+            #{orderId},
+            #{withdrawType},
+            #{remark},
+            #{transactionTime},
+            NOW()
+        )
+    </insert>
+
+    <update id="updateById">
+        UPDATE merchant_transaction 
+        SET status = #{status},
+            transaction_time = #{transactionTime}
+        WHERE id = #{id}
+    </update>
+
+</mapper>

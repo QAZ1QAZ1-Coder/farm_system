@@ -1,6 +1,7 @@
 package com.example.config;
 
 import com.example.interceptor.JwtInterceptor;
+import com.example.interceptor.RoleInterceptor;
 import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
@@ -12,58 +13,85 @@ import java.util.List;
 @Configuration
 public class InterceptorConfig implements WebMvcConfigurer {
 
-    @Resource
-    private JwtInterceptor jwtInterceptor;
+        @Resource
+        private JwtInterceptor jwtInterceptor;
 
-    // 定义不需要拦截的路径
-    private static final List<String> EXCLUDE_PATHS = Arrays.asList(
-            "/login",
-            "/register",
-            "/",
-            "/error",
-            "/home/data",
-            "/categories",
+        @Resource
+        private RoleInterceptor roleInterceptor;
 
-            // 商品相关
-            "/goods/**",
+        private static final List<String> EXCLUDE_PATHS = Arrays.asList(
+                        "/login",
+                        "/register",
+                        "/",
+                        "/error",
+                        "/home/data",
+                        "/categories",
 
-            // 用户相关 - 确保currentUser完全放行
-            "/user/currentUser",
-            "/user/selectById/**",
-            "/user/selectAll",
-            "/user/selectPage",
-            // 新增：放行上传头像接口（但接口内会验证Token）
-            "/user/uploadAvatar",
+                        // 开发接口 - 不需要登录
+                        "/dev/**",
 
-            // 订单相关
-            "/orders/**",
+                        "/goods/list",
+                        "/goods/selectById/**",
+                        "/goods/selectByMerchantId/**",
+                        "/goods/byMerchant/**",
+                        "/goods/selectAll",
+                        "/goods/selectPage",
+                        "/user/currentUser",
+                        "/user/selectById/**",
+                        "/user/selectAll",
+                        "/user/selectPage",
+                        "/user/checkUsername/**",
+                        "/user/checkPhone/**",
+                        "/user/login",
+                        "/user/login/wechat",
+                        "/user/login/phone",
+                        "/user/wechat/authorize",
+                        "/user/wechat/callback",
+                        "/user/wechat/mock",
+                        "/user/reset/password",
 
-            // 地址相关
-            "/address/**",
+                        "/category/**",
+                        "/notice/selectAll",
+                        "/notice/selectPage",
+                        "/notice/selectById/**",
+                        "/notice/incrementViews/**",
+                        "/files/**",
+                        "/files/preview/**",
+                        "/files/download/**",
 
-            // 分类相关
-            "/category/**",
+                        "/merchant/login",
+                        "/merchant/register",
+                        "/merchant/checkShopName",
+                        "/merchant/checkPhone",
+                        "/merchant/checkEmail",
+                        "/merchant/info/*",
+                        "/merchant/categories/*",
 
-            // 管理员相关
-            "/admin/**",
+                        "/location/**",
 
-            // 公告相关
-            "/notice/**",
+                        "/appeal/submit",
+                        "/appeal/test-email",
 
-            // 库存相关
-            "/goodsStock/**",
+                        "/verification/**");
 
-            // 文件相关
-            "/files/**",
-            "/files/preview/**",
-            "/files/download/**",
-            "/files/upload"
-    );
+        @Override
+        public void addInterceptors(InterceptorRegistry registry) {
+                registry.addInterceptor(jwtInterceptor)
+                                .addPathPatterns("/**")
+                                .excludePathPatterns(EXCLUDE_PATHS);
 
-    @Override
-    public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(jwtInterceptor)
-                .addPathPatterns("/**")
-                .excludePathPatterns(EXCLUDE_PATHS);
-    }
+                registry.addInterceptor(roleInterceptor)
+                                .addPathPatterns("/admin/**")
+                                .addPathPatterns("/seller/vip/**")
+                                .addPathPatterns("/merchant/financial/**")
+                                .addPathPatterns("/merchant/orders/**")
+                                .addPathPatterns("/merchant/dashboard")
+                                .addPathPatterns("/merchant/password")
+                                .addPathPatterns("/merchant/info")
+                                .addPathPatterns("/appeal/admin/**")
+                                .addPathPatterns("/goods/add")
+                                .addPathPatterns("/goods/update/**")
+                                .addPathPatterns("/goods/delete/**")
+                                .addPathPatterns("/goods/updateStatus/**");
+        }
 }

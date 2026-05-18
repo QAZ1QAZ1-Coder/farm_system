@@ -1,169 +1,219 @@
 <template>
-	<view class="settle-container">
-		<view class="address-section" @click="showAddressSelect">
-			<view class="address-header">
-				<uni-icons type="location" size="20" color="#39bf23"></uni-icons>
-				<text class="address-title">收货地址</text>
-				<text class="change-address">更换 ></text>
-			</view>
-			<view class="address-content" v-if="selectedAddress">
-				<view class="address-main">
-					<text class="consignee">{{ selectedAddress.consignee }}</text>
-					<text class="phone">{{ selectedAddress.phone }}</text>
-					<view v-if="selectedAddress.isDefault" class="default-tag">默认</view>
-				</view>
-				<text class="address-detail">
-					{{ selectedAddress.province }}{{ selectedAddress.city }}{{ selectedAddress.district }}{{ selectedAddress.detail }}
-				</text>
-			</view>
-			<view class="no-address" v-else>
-				<text class="no-address-text">请选择收货地址</text>
-			</view>
-		</view>
+	<view class="container">
 		
-		<view class="goods-section">
-			<view class="section-header">
-				<text class="section-title">商品信息</text>
-				<text class="goods-count">共{{ goodsList.length }}件商品</text>
-			</view>
-			
-			<view class="goods-list">
-				<view class="goods-item" v-for="(item, index) in goodsList" :key="item.id">
-					<image 
-						:src="item.goodsImg || '/static/images/product-default.png'" 
-						mode="aspectFill"
-						class="goods-img"
-					></image>
-					<view class="goods-info">
-						<text class="goods-name">{{ item.goodsName }}</text>
-						<view class="goods-specs" v-if="item.goodsSpecials">
-							<text class="specs-tag">{{ item.goodsSpecials }}</text>
-						</view>
-						<view class="goods-bottom">
-							<view class="price-section">
-								<text class="goods-price">¥{{ item.price }}</text>
-								<text class="goods-unit">/{{ item.goodsUnit || '斤' }}</text>
-							</view>
-							<text class="goods-num">x{{ item.num }}</text>
-						</view>
+		
+		<scroll-view class="content-scroll" scroll-y="true">
+			<!-- 收货地址 -->
+			<view class="section-card address-section">
+				<view class="section-header-row">
+					<view class="section-icon-wrapper primary">
+						<uni-icons type="location-filled" size="20" color="#0f5238"></uni-icons>
 					</view>
-					<view class="item-total">
-						<text class="item-total-price">¥{{ (item.price * item.num).toFixed(2) }}</text>
+					<view class="section-title-wrapper">
+						<text class="section-title">收货地址</text>
+						<text class="section-subtitle">我们要把您的商品送到哪里？</text>
 					</view>
+					<text class="change-btn" @click="showAddressSelect">修改</text>
+				</view>
+				
+				<view class="address-card" v-if="selectedAddress">
+					<view class="address-tag-row">
+						<text class="address-tag">家</text>
+						<text v-if="selectedAddress.isDefault" class="default-tag">默认</text>
+					</view>
+					<text class="address-name">{{ selectedAddress.consignee }}</text>
+					<text class="address-detail">
+						{{ selectedAddress.province }}{{ selectedAddress.city }}{{ selectedAddress.district }}{{ selectedAddress.detail }}
+					</text>
+					<text class="address-phone">{{ selectedAddress.phone }}</text>
+				</view>
+				<view class="no-address" v-else @click="showAddressSelect">
+					<uni-icons type="location" size="40" color="#c7c7c7"></uni-icons>
+					<text>请选择收货地址</text>
 				</view>
 			</view>
-		</view>
-		
-		<view class="order-info-section">
-			<view class="info-row">
-				<text class="info-label">订单编号</text>
-				<text class="info-value">{{ orderNo }}</text>
-			</view>
-			<view class="info-row">
-				<text class="info-label">下单时间</text>
-				<text class="info-value">{{ orderTime }}</text>
-			</view>
-			<view class="info-row">
-				<text class="info-label">支付剩余时间</text>
-				<text class="info-value countdown" :class="{ 'timeout': remainingTime <= 300 }">
-					{{ formatTime(remainingTime) }}
-				</text>
-			</view>
-			<view class="info-row total-row">
-				<text class="info-label">订单总额</text>
-				<text class="info-value total-price">¥{{ totalPrice }}</text>
-			</view>
-		</view>
-		
-		<view class="payment-section">
-			<view class="section-header">
-				<text class="section-title">选择支付方式</text>
-			</view>
 			
-			<view class="payment-list">
-				<view 
-					class="payment-item" 
-					:class="{ 'selected': paymentMethod === 'wechat' }"
-					@click="selectPayment('wechat')"
-				>
-					<view class="payment-icon wechat">
-						<uni-icons type="weixin" size="24" color="#fff"></uni-icons>
+			<!-- 支付方式 -->
+			<view class="section-card payment-section">
+				<view class="section-header-row">
+					<view class="section-icon-wrapper tertiary">
+						<uni-icons type="wallet-filled" size="20" color="#723800"></uni-icons>
 					</view>
-					<text class="payment-name">微信支付</text>
-					<view class="payment-check">
-						<uni-icons v-if="paymentMethod === 'wechat'" type="checkmarkempty" size="20" color="#39bf23"></uni-icons>
-						<view v-else class="check-circle"></view>
+					<view class="section-title-wrapper">
+						<text class="section-title">支付方式</text>
+						<text class="section-subtitle">安全且加密的交易环境</text>
 					</view>
 				</view>
 				
-				<view 
-					class="payment-item" 
-					:class="{ 'selected': paymentMethod === 'alipay' }"
-					@click="selectPayment('alipay')"
-				>
-					<view class="payment-icon alipay">
-						<text class="alipay-icon">支</text>
+				<view class="payment-list">
+					<view 
+						class="payment-item" 
+						:class="{ 'selected': paymentMethod === 'alipay' }"
+						@click="selectPayment('alipay')"
+					>
+						<view class="payment-icon alipay">
+							<uni-icons type="wallet" size="20" color="#0f5238"></uni-icons>
+						</view>
+						<text class="payment-name">支付宝支付</text>
+						<view class="payment-radio">
+							<view class="radio-inner" v-if="paymentMethod === 'alipay'"></view>
+						</view>
 					</view>
-					<text class="payment-name">支付宝支付</text>
-					<view class="payment-check">
-						<uni-icons v-if="paymentMethod === 'alipay'" type="checkmarkempty" size="20" color="#39bf23"></uni-icons>
-						<view v-else class="check-circle"></view>
+					
+					<view 
+						class="payment-item" 
+						:class="{ 'selected': paymentMethod === 'wechat' }"
+						@click="selectPayment('wechat')"
+					>
+						<view class="payment-icon wechat">
+							<uni-icons type="chatbubble-filled" size="20" color="#07C160"></uni-icons>
+						</view>
+						<text class="payment-name">微信支付</text>
+						<view class="payment-radio">
+							<view class="radio-inner" v-if="paymentMethod === 'wechat'"></view>
+						</view>
+					</view>
+					
+					<view 
+						class="payment-item" 
+						:class="{ 'selected': paymentMethod === 'bank' }"
+						@click="selectPayment('bank')"
+					>
+						<view class="payment-icon bank">
+							<uni-icons type="creditcard" size="20" color="#723800"></uni-icons>
+						</view>
+						<text class="payment-name">银行卡支付</text>
+						<view class="payment-radio">
+							<view class="radio-inner" v-if="paymentMethod === 'bank'"></view>
+						</view>
+					</view>
+				</view>
+			</view>
+			
+			<!-- 订单摘要 -->
+			<view class="section-card summary-section">
+				<text class="summary-title">订单摘要</text>
+				
+				<view class="goods-summary-list">
+					<view class="summary-item" v-for="(item, index) in goodsList" :key="item.id">
+						<image 
+							:src="getImageUrl(item.goodsImg)" 
+							mode="aspectFill"
+							class="summary-item-img"
+						></image>
+						<view class="summary-item-info">
+							<text class="summary-item-name">{{ item.goodsName }}</text>
+							<text class="summary-item-spec" v-if="item.goodsSpecials">{{ item.goodsSpecials }}</text>
+							<text class="summary-item-price">¥{{ item.price }}</text>
+						</view>
 					</view>
 				</view>
 				
-				<view 
-					class="payment-item" 
-					:class="{ 'selected': paymentMethod === 'bank' }"
-					@click="selectPayment('bank')"
-				>
-					<view class="payment-icon bank">
-						<uni-icons type="wallet" size="24" color="#fff"></uni-icons>
-					</view>
-					<text class="payment-name">银行卡支付</text>
-					<view class="payment-check">
-						<uni-icons v-if="paymentMethod === 'bank'" type="checkmarkempty" size="20" color="#39bf23"></uni-icons>
-						<view v-else class="check-circle"></view>
-					</view>
+				<view class="summary-divider"></view>
+				
+				<view class="summary-row">
+					<text class="summary-label">小计</text>
+					<text class="summary-value">¥{{ subtotal }}</text>
 				</view>
-			</view>
-		</view>
-		
-		<view class="bottom-bar">
-			<view class="price-display">
-				<text class="price-label">应付金额:</text>
-				<text class="price-value">¥{{ totalPrice }}</text>
-			</view>
-			<view class="btn-group">
-				<button class="cancel-btn" @click="cancelPay">取消支付</button>
-				<button class="pay-btn" @click="confirmPay" :disabled="!paymentMethod">
-					确认支付
+				<view class="summary-row">
+					<text class="summary-label">运费</text>
+					<text class="summary-value free">免费 (包邮)</text>
+				</view>
+				
+				<view class="summary-row total">
+					<text class="summary-label">总金额</text>
+					<text class="total-price">¥{{ totalPrice }}</text>
+				</view>
+				
+				<button class="confirm-btn" @click="confirmPay">
+				<text>立即支付</text>
+				<uni-icons type="arrow-right" size="16" color="#ffffff"></uni-icons>
+			</button>
+			
+			<view class="network-check-wrapper" v-if="showNetworkCheck">
+				<button class="network-check-btn" @click="checkNetwork" size="mini">
+					<uni-icons type="info" size="14" color="#666"></uni-icons>
+					<text>网络诊断</text>
 				</button>
 			</view>
-		</view>
+			
+			<view class="security-badge">
+					<uni-icons type="locked" size="12" color="#707973"></uni-icons>
+					<text>100% 安全结账保证</text>
+				</view>
+			</view>
+			
+			<!-- 新鲜承诺 -->
+			<view class="promise-section">
+				<uni-icons type="shop" size="20" color="#7a5649"></uni-icons>
+				<view class="promise-content">
+					<text class="promise-title">我们的新鲜承诺</text>
+					<text class="promise-desc">所有产品均在您的发货日期前24小时内，从我们的可持续果园中手工采摘。</text>
+				</view>
+			</view>
+			
+			<!-- 底部占位 -->
+			<view class="bottom-placeholder"></view>
+		</scroll-view>
 		
-		<view class="timeout-modal" v-if="showTimeoutModal">
+		<!-- 支付超时弹窗 -->
+		<view class="modal-overlay" v-if="showTimeoutModal">
 			<view class="modal-content">
-				<uni-icons type="info" size="60" color="#ff6b6b"></uni-icons>
+				<uni-icons type="info-filled" size="60" color="#e07a5f"></uni-icons>
 				<text class="modal-title">支付超时</text>
 				<text class="modal-desc">订单已超时取消，商品库存已恢复</text>
 				<button class="modal-btn" @click="goBack">返回购物车</button>
 			</view>
 		</view>
 		
-		<view class="pay-modal" v-if="showPayModal">
-			<view class="modal-content pay-content">
-				<view class="pay-animation">
-					<uni-icons type="checkbox" size="80" color="#39bf23"></uni-icons>
+		<!-- 支付成功弹窗 -->
+		<view class="modal-overlay" v-if="showPayModal">
+			<view class="modal-content success">
+				<!-- 成功动画区域 -->
+				<view class="success-area">
+					<view class="success-circle">
+						<view class="success-inner">
+							<uni-icons type="checkmarkempty" size="60" color="#ffffff"></uni-icons>
+						</view>
+					</view>
+					<!-- 装饰植物图标 -->
+					<view class="plant-badge">
+						<uni-icons type="shop-filled" size="24" color="#723800"></uni-icons>
+					</view>
 				</view>
-				<text class="modal-title">支付成功</text>
-				<text class="modal-desc">订单已提交，请等待发货</text>
-				<button class="modal-btn primary" @click="goToOrders">查看订单</button>
+				
+				<!-- 确认文本 -->
+				<view class="success-text">
+					<text class="success-title">支付成功</text>
+					<text class="success-desc">您的订单已经在准备中，感谢支持有机农业。</text>
+				</view>
+				
+				<!-- 订单详情卡片 -->
+				<view class="order-card">
+					<view class="order-row border-bottom">
+						<text class="order-label">订单编号</text>
+						<text class="order-value">{{ orderNo || '生成中...' }}</text>
+					</view>
+					<view class="order-row">
+						<text class="order-label">实付款</text>
+						<text class="order-amount">¥{{ totalPrice || '0.00' }}</text>
+					</view>
+				</view>
+				
+				<!-- 操作按钮 -->
+				<view class="action-buttons">
+					<button class="btn-primary" @click="goToOrders">查看订单</button>
+					<button class="btn-secondary" @click="goToHome">回到首页</button>
+				</view>
 			</view>
 		</view>
 	</view>
 </template>
 
 <script>
+import BASE_URL from '../../utils/config.js'
+import { showNetworkDiagnosis } from '../../utils/network.js'
+
 	export default {
 		data() {
 			return {
@@ -172,58 +222,96 @@
 				orderNo: '',
 				orderTime: '',
 				totalPrice: '0.00',
-				paymentMethod: 'wechat',
+				paymentMethod: 'alipay',
 				remainingTime: 1800,
 				timer: null,
 				showTimeoutModal: false,
 				showPayModal: false,
+				showNetworkCheck: false,
 				cartIds: []
 			}
 		},
+		computed: {
+			subtotal() {
+				let total = 0
+				this.goodsList.forEach(item => {
+					total += parseFloat(item.price) * item.num
+				})
+				return total.toFixed(2)
+			}
+		},
 		onLoad(options) {
-			if (options.goods) {
-				try {
-					this.goodsList = JSON.parse(decodeURIComponent(options.goods))
-				} catch (e) {
-					console.error('解析商品数据失败:', e)
-				}
+		console.log('settle.vue onLoad options:', options)
+		
+		const user = uni.getStorageSync('user') || {}
+		if (!user.id) {
+			uni.showToast({
+				title: '请先登录',
+				icon: 'none'
+			})
+			setTimeout(() => {
+				uni.redirectTo({
+					url: '/pages/login/login'
+				})
+			}, 1500)
+			return
+		}
+		
+		if (options.total) {
+			this.totalPrice = options.total
+		}
+
+		const settleGoods = uni.getStorageSync('settle_goods')
+		const settleAddress = uni.getStorageSync('settle_address')
+		const settleCartIds = uni.getStorageSync('settle_cartIds')
+
+		if (settleGoods) {
+			try {
+				this.goodsList = JSON.parse(settleGoods)
+			} catch (e) {
+				console.error('解析商品数据失败:', e)
+				this.goodsList = []
+				uni.showToast({ title: '商品数据异常，请返回重试', icon: 'none' })
 			}
-			if (options.address) {
-				try {
-					this.selectedAddress = JSON.parse(decodeURIComponent(options.address))
-				} catch (e) {
-					console.error('解析地址数据失败:', e)
-				}
-			}
-			if (options.total) {
-				this.totalPrice = options.total
-			}
-			if (options.cartIds) {
-				try {
-					this.cartIds = JSON.parse(decodeURIComponent(options.cartIds))
-				} catch (e) {
-					console.error('解析购物车ID失败:', e)
-				}
-			}
+			uni.removeStorageSync('settle_goods')
+		} else if (options.goodsId) {
+			const goodsId = options.goodsId
+			const quantity = parseInt(options.quantity) || 1
+			console.log('从首页直接购买，goodsId:', goodsId, 'quantity:', quantity)
 			
-			this.orderNo = this.generateOrderNo()
-			this.orderTime = this.formatDateTime(new Date())
-			this.startCountdown()
-			
-			if (!this.selectedAddress) {
-				this.loadAddress()
+			this.loadGoodsById(goodsId, quantity)
+		} else {
+			this.goodsList = []
+			uni.showToast({ title: '未获取到商品信息，请返回重试', icon: 'none' })
+		}
+		console.log('最终商品数据:', this.goodsList)
+		if (settleAddress) {
+			try {
+				this.selectedAddress = JSON.parse(settleAddress)
+			} catch (e) {
+				console.error('解析地址数据失败:', e)
 			}
+			uni.removeStorageSync('settle_address')
+		}
+		if (settleCartIds) {
+			try {
+				this.cartIds = JSON.parse(settleCartIds)
+			} catch (e) {
+				console.error('解析购物车ID失败:', e)
+			}
+			uni.removeStorageSync('settle_cartIds')
+		}
+		
+		this.orderNo = this.generateOrderNo()
+		this.orderTime = this.formatDateTime(new Date())
+		this.startCountdown()
+		
+		if (!this.selectedAddress) {
+			this.loadAddress()
+		}
 		},
 		onShow() {
 			this.checkAddressFromStorage()
-		},
-		onPullDownRefresh() {
-			if (!this.selectedAddress) {
-				this.loadAddress()
-			}
-			setTimeout(() => {
-				uni.stopPullDownRefresh()
-			}, 500)
 		},
 		onUnload() {
 			this.clearTimer()
@@ -234,6 +322,40 @@
 				if (selectedAddress) {
 					this.selectedAddress = selectedAddress
 					uni.removeStorageSync('selected_address')
+				}
+			},
+			
+			async loadGoodsById(goodsId, quantity) {
+				try {
+					const res = await this.$request.get(`/goods/selectById/${goodsId}`)
+					console.log('获取商品详情响应:', res)
+					if (res && res.code === '200') {
+						const goodsInfo = res.data
+						this.goodsList = [
+							{
+								id: goodsInfo.id,
+								goodsId: goodsInfo.id,
+								goodsName: goodsInfo.name,
+								goodsImg: goodsInfo.img,
+								price: goodsInfo.price || '0',
+								num: quantity
+							}
+						]
+						console.log('获取到的商品数据:', this.goodsList)
+						let total = 0
+						this.goodsList.forEach(item => {
+							total += parseFloat(item.price) * item.num
+						})
+						this.totalPrice = total.toFixed(2)
+					} else {
+						console.error('获取商品详情失败:', res?.msg)
+						this.goodsList = []
+						uni.showToast({ title: '获取商品信息失败', icon: 'none' })
+					}
+				} catch (err) {
+					console.error('获取商品详情失败:', err)
+					this.goodsList = []
+					uni.showToast({ title: '获取商品信息失败', icon: 'none' })
 				}
 			},
 			
@@ -305,8 +427,29 @@
 				})
 			},
 			
+			// 获取图片URL
+			getImageUrl(img) {
+				if (!img || img === 'null' || img === 'undefined') return '/static/images/product-default.png'
+				const baseUrl = BASE_URL + '/api/files/preview/'
+				if (img.startsWith('http://') || img.startsWith('https://')) {
+					if (img.includes('/files/preview/') && !img.includes('/api/files/preview/')) {
+						return img.replace('/files/preview/', '/api/files/preview/')
+					}
+					return img
+				}
+				if (img.startsWith('/api/files/preview/')) return BASE_URL + img
+				if (img.startsWith('/files/preview/')) return BASE_URL + '/api' + img
+				let fileName = img.replace(/^\/+/, '')
+				return baseUrl + fileName
+			},
+			
 			selectPayment(method) {
 				this.paymentMethod = method
+				if (method === 'bank') {
+					uni.navigateTo({
+						url: '/pages/bankcard/bind'
+					})
+				}
 			},
 			
 			async confirmPay() {
@@ -326,7 +469,13 @@
 					return
 				}
 				
-				uni.showLoading({ title: '支付中...' })
+				console.log('=== 开始支付流程 ===')
+				console.log('用户信息:', user)
+				console.log('支付方式:', this.paymentMethod)
+				console.log('收货地址:', this.selectedAddress)
+				console.log('商品列表:', this.goodsList)
+				
+				uni.showLoading({ title: '支付中...', mask: true })
 				
 				const orderItems = this.goodsList.map(item => ({
 					goodsId: item.goodsId,
@@ -345,53 +494,102 @@
 					paymentMethod: this.paymentMethod
 				}
 				
+				console.log('订单数据:', orderData)
+				
 				try {
 					let res
+					console.log('准备创建订单...')
+					
 					if (this.cartIds && this.cartIds.length > 0) {
-						res = await this.$request.post('/orders/addFromCart', orderData)
+						console.log('调用接口: /orders/addFromCart')
+						res = await this.$request.post('/orders/addFromCart', orderData, { timeout: 30000 })
 					} else {
-						res = await this.$request.post('/orders/addFromDirect', orderData)
+						console.log('调用接口: /orders/addFromDirect')
+						res = await this.$request.post('/orders/addFromDirect', orderData, { timeout: 30000 })
 					}
 					
+					console.log('创建订单响应:', res)
+					
 					if (res && res.code === '200') {
+						console.log('订单创建成功，准备支付...')
+						
 						const payRes = await this.$request.post('/orders/pay', {
 							orderNo: this.orderNo,
 							paymentMethod: this.paymentMethod
-						})
+						}, { timeout: 60000 })
+						
+						console.log('支付响应:', payRes)
 						
 						if (payRes && payRes.code === '200') {
 							this.clearTimer()
 							uni.hideLoading()
 							this.showPayModal = true
+							console.log('支付成功！')
 						} else {
 							uni.hideLoading()
-							uni.showToast({ title: payRes.msg || '支付失败', icon: 'none' })
+							const errorMsg = payRes?.msg || '支付失败'
+							console.error('支付失败:', errorMsg, payRes)
+							uni.showToast({ 
+								title: errorMsg, 
+								icon: 'none',
+								duration: 3000
+							})
 						}
 					} else {
 						uni.hideLoading()
-						uni.showToast({ title: res.msg || '下单失败', icon: 'none' })
+						const errorMsg = res?.msg || '下单失败'
+						console.error('下单失败:', errorMsg, res)
+						uni.showToast({ 
+							title: errorMsg, 
+							icon: 'none',
+							duration: 3000
+						})
 					}
 				} catch (error) {
 					uni.hideLoading()
-					console.error('下单失败:', error)
-					uni.showToast({ title: '下单失败', icon: 'none' })
-				}
-			},
-			
-			cancelPay() {
-				uni.showModal({
-					title: '提示',
-					content: '确定取消支付吗？',
-					success: (res) => {
-						if (res.confirm) {
-							this.clearTimer()
-							uni.showToast({ title: '已取消支付', icon: 'none' })
-							setTimeout(() => {
-								uni.navigateBack()
-							}, 1000)
+					console.error('=== 支付流程异常 ===')
+					console.error('错误对象:', error)
+					console.error('错误信息:', error.message || error.errMsg || error)
+					console.error('错误详情:', JSON.stringify(error))
+					
+					let showErrorMsg = '下单失败'
+					
+					if (error.errMsg) {
+						if (error.errMsg.includes('timeout')) {
+							showErrorMsg = '请求超时，请检查网络后重试'
+						} else if (error.errMsg.includes('fail')) {
+							showErrorMsg = '网络连接失败，请检查网络设置'
+						} else if (error.errMsg.includes('401') || error.errMsg.includes('403')) {
+							showErrorMsg = '登录已过期，请重新登录'
+						} else if (error.statusCode >= 500) {
+							showErrorMsg = '服务器繁忙，请稍后重试'
+						} else {
+							showErrorMsg = `请求失败: ${error.errMsg}`
 						}
+					} else if (error.message) {
+						showErrorMsg = error.message
 					}
-				})
+					
+					console.error('显示错误信息:', showErrorMsg)
+					uni.showToast({ 
+						title: showErrorMsg, 
+						icon: 'none',
+						duration: 3000
+					})
+					
+					// 如果是网络相关错误，3秒后显示网络诊断按钮
+					if (error.errMsg && (error.errMsg.includes('fail') || error.errMsg.includes('timeout'))) {
+						setTimeout(() => {
+							this.showNetworkCheck = true
+							console.log('已显示网络诊断按钮')
+							uni.showToast({
+								title: '如仍无法支付，可点击"网络诊断"',
+								icon: 'none',
+								duration: 2000
+							})
+						}, 3500)
+					}
+				}
 			},
 			
 			goBack() {
@@ -401,398 +599,587 @@
 			
 			goToOrders() {
 				this.showPayModal = false
+				// 存储支付成功的订单号，用于"我的"页面显示提示
+				uni.setStorageSync('paySuccessOrderNo', this.orderNo)
+				uni.setStorageSync('paySuccessTime', new Date().getTime())
+				
+				// 使用 switchTab 跳转到"我的"页面（tabBar页面）
+				// 这会清除所有非tabBar页面的页面栈，彻底避免返回支付页面
 				uni.switchTab({
-					url: '/pages/order/order'
+					url: '/pages/my/my'
 				})
+			},
+			
+			goToHome() {
+				this.showPayModal = false
+				uni.switchTab({
+					url: '/pages/index/index'
+				})
+			},
+			
+			async checkNetwork() {
+				console.log('用户点击网络诊断')
+				await showNetworkDiagnosis()
 			}
 		}
 	}
 </script>
 
 <style scoped>
-	.settle-container {
+	.container {
 		min-height: 100vh;
-		background: #f5f5f5;
-		padding-bottom: 120rpx;
+		background: #fafaf5;
 	}
 	
-	.address-section {
-		background: #fff;
-		padding: 30rpx;
-		margin-bottom: 20rpx;
+	/* 内容滚动区域 */
+	.content-scroll {
+		height: 100vh;
 	}
 	
-	.address-header {
+	/* 卡片样式 */
+	.section-card {
+		background: #f4f4ef;
+		border-radius: 36rpx;
+		padding: 40rpx;
+		margin: 30rpx;
+	}
+	
+	/* 区块头部 */
+	.section-header-row {
+		display: flex;
+		align-items: flex-start;
+		gap: 20rpx;
+		margin-bottom: 30rpx;
+	}
+	
+	.section-icon-wrapper {
+		width: 72rpx;
+		height: 72rpx;
+		border-radius: 24rpx;
 		display: flex;
 		align-items: center;
-		margin-bottom: 20rpx;
+		justify-content: center;
+		flex-shrink: 0;
 	}
 	
-	.address-title {
+	.section-icon-wrapper.primary {
+		background: rgba(15, 82, 56, 0.1);
+	}
+	
+	.section-icon-wrapper.tertiary {
+		background: rgba(114, 56, 0, 0.1);
+	}
+	
+	.section-title-wrapper {
 		flex: 1;
-		font-size: 32rpx;
-		font-weight: bold;
-		margin-left: 10rpx;
-	}
-	
-	.change-address {
-		font-size: 28rpx;
-		color: #39bf23;
-	}
-	
-	.address-content {
-		padding-left: 30rpx;
-	}
-	
-	.address-main {
-		display: flex;
-		align-items: center;
-		margin-bottom: 10rpx;
-	}
-	
-	.consignee {
-		font-size: 30rpx;
-		font-weight: bold;
-		margin-right: 20rpx;
-	}
-	
-	.phone {
-		font-size: 28rpx;
-		color: #666;
-	}
-	
-	.default-tag {
-		background: #39bf23;
-		color: #fff;
-		font-size: 22rpx;
-		padding: 4rpx 12rpx;
-		border-radius: 4rpx;
-		margin-left: 20rpx;
-	}
-	
-	.address-detail {
-		font-size: 26rpx;
-		color: #999;
-		line-height: 1.5;
-	}
-	
-	.no-address-text {
-		color: #999;
-		font-size: 28rpx;
-	}
-	
-	.goods-section, .order-info-section, .payment-section {
-		background: #fff;
-		padding: 30rpx;
-		margin-bottom: 20rpx;
-	}
-	
-	.section-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		margin-bottom: 20rpx;
-		padding-bottom: 20rpx;
-		border-bottom: 1rpx solid #eee;
 	}
 	
 	.section-title {
-		font-size: 32rpx;
-		font-weight: bold;
-	}
-	
-	.goods-count {
-		font-size: 26rpx;
-		color: #999;
-	}
-	
-	.goods-item {
-		display: flex;
-		align-items: center;
-		padding: 20rpx 0;
-		border-bottom: 1rpx solid #f5f5f5;
-	}
-	
-	.goods-img {
-		width: 160rpx;
-		height: 160rpx;
-		border-radius: 10rpx;
-		margin-right: 20rpx;
-	}
-	
-	.goods-info {
-		flex: 1;
-	}
-	
-	.goods-name {
-		font-size: 28rpx;
-		font-weight: bold;
-		margin-bottom: 10rpx;
 		display: block;
+		font-size: 32rpx;
+		font-weight: 700;
+		color: #1a1c19;
+		margin-bottom: 8rpx;
 	}
 	
-	.goods-specs {
-		margin-bottom: 10rpx;
+	.section-subtitle {
+		font-size: 24rpx;
+		color: #707973;
 	}
 	
-	.specs-tag {
-		font-size: 22rpx;
-		color: #39bf23;
-		background: #f0fff0;
-		padding: 4rpx 12rpx;
-		border-radius: 4rpx;
+	.change-btn {
+		font-size: 24rpx;
+		color: #0f5238;
+		font-weight: 600;
+		padding: 8rpx 20rpx;
+		background: rgba(15, 82, 56, 0.05);
+		border-radius: 24rpx;
 	}
 	
-	.goods-bottom {
+	/* 地址卡片 */
+	.address-card {
+		background: #ffffff;
+		border-radius: 24rpx;
+		padding: 30rpx;
+		border: 2rpx solid rgba(191, 201, 193, 0.2);
+	}
+	
+	.address-tag-row {
 		display: flex;
-		justify-content: space-between;
 		align-items: center;
+		gap: 16rpx;
+		margin-bottom: 16rpx;
 	}
 	
-	.goods-price {
-		font-size: 30rpx;
-		color: #ff4757;
-		font-weight: bold;
+	.address-tag {
+		font-size: 28rpx;
+		font-weight: 700;
+		color: #1a1c19;
 	}
 	
-	.goods-unit {
-		font-size: 22rpx;
-		color: #999;
+	.default-tag {
+		font-size: 20rpx;
+		color: #ffffff;
+		background: #0f5238;
+		padding: 6rpx 16rpx;
+		border-radius: 20rpx;
 	}
 	
-	.goods-num {
+	.address-name {
+		display: block;
+		font-size: 28rpx;
+		color: #1a1c19;
+		margin-bottom: 12rpx;
+	}
+	
+	.address-detail {
+		display: block;
 		font-size: 26rpx;
-		color: #666;
+		color: #404943;
+		line-height: 1.5;
+		margin-bottom: 12rpx;
 	}
 	
-	.item-total {
-		margin-left: 20rpx;
+	.address-phone {
+		font-size: 24rpx;
+		color: #707973;
 	}
 	
-	.item-total-price {
-		font-size: 28rpx;
-		color: #ff4757;
-		font-weight: bold;
-	}
-	
-	.info-row {
+	.no-address {
 		display: flex;
-		justify-content: space-between;
+		flex-direction: column;
 		align-items: center;
-		padding: 20rpx 0;
-		border-bottom: 1rpx solid #f5f5f5;
-	}
-	
-	.info-label {
+		padding: 60rpx;
+		color: #707973;
 		font-size: 28rpx;
-		color: #666;
 	}
 	
-	.info-value {
-		font-size: 28rpx;
-		color: #333;
-	}
-	
-	.countdown {
-		color: #39bf23;
-		font-weight: bold;
-	}
-	
-	.countdown.timeout {
-		color: #ff4757;
-	}
-	
-	.total-row {
-		border-bottom: none;
-		padding-top: 30rpx;
-	}
-	
-	.total-price {
-		font-size: 36rpx;
-		color: #ff4757;
-		font-weight: bold;
-	}
-	
+	/* 支付方式 */
 	.payment-list {
-		margin-top: 20rpx;
+		display: flex;
+		flex-direction: column;
+		gap: 20rpx;
 	}
 	
 	.payment-item {
 		display: flex;
 		align-items: center;
-		padding: 30rpx 20rpx;
-		border: 2rpx solid #eee;
-		border-radius: 10rpx;
-		margin-bottom: 20rpx;
+		gap: 20rpx;
+		padding: 30rpx;
+		background: #ffffff;
+		border-radius: 24rpx;
+		border: 4rpx solid transparent;
 		transition: all 0.3s;
 	}
 	
 	.payment-item.selected {
-		border-color: #39bf23;
-		background: #f0fff0;
+		border-color: #0f5238;
 	}
 	
 	.payment-icon {
-		width: 80rpx;
-		height: 80rpx;
-		border-radius: 10rpx;
+		width: 48rpx;
+		height: 48rpx;
+		border-radius: 12rpx;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		margin-right: 20rpx;
-	}
-	
-	.payment-icon.wechat {
-		background: #07c160;
-	}
-	
-	.payment-icon.alipay {
-		background: #1677ff;
-	}
-	
-	.alipay-icon {
-		color: #fff;
-		font-size: 36rpx;
-		font-weight: bold;
-	}
-	
-	.payment-icon.bank {
-		background: #ff6b6b;
 	}
 	
 	.payment-name {
 		flex: 1;
-		font-size: 30rpx;
+		font-size: 28rpx;
+		font-weight: 600;
+		color: #1a1c19;
 	}
 	
-	.payment-check {
+	.payment-radio {
 		width: 40rpx;
 		height: 40rpx;
+		border-radius: 50%;
+		border: 4rpx solid #bfc9c1;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 	}
 	
-	.check-circle {
-		width: 36rpx;
-		height: 36rpx;
-		border: 2rpx solid #ddd;
+	.payment-item.selected .payment-radio {
+		border-color: #0f5238;
+		background: #0f5238;
+	}
+	
+	.radio-inner {
+		width: 16rpx;
+		height: 16rpx;
 		border-radius: 50%;
+		background: #ffffff;
 	}
 	
-	.bottom-bar {
-		position: fixed;
-		bottom: 0;
-		left: 0;
-		right: 0;
-		background: #fff;
-		padding: 20rpx 30rpx;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		box-shadow: 0 -2rpx 10rpx rgba(0,0,0,0.1);
+	/* 订单摘要 */
+	.summary-section {
+		background: #e3e3de;
+		border: 2rpx solid rgba(255, 255, 255, 0.4);
+		box-shadow: 0 8rpx 40rpx rgba(15, 82, 56, 0.05);
 	}
 	
-	.price-display {
-		display: flex;
-		align-items: baseline;
+	.summary-title {
+		display: block;
+		font-size: 32rpx;
+		font-weight: 700;
+		color: #1a1c19;
+		margin-bottom: 30rpx;
 	}
 	
-	.price-label {
-		font-size: 26rpx;
-		color: #666;
+	.goods-summary-list {
+		max-height: 400rpx;
+		overflow-y: auto;
 	}
 	
-	.price-value {
-		font-size: 40rpx;
-		color: #ff4757;
-		font-weight: bold;
-		margin-left: 10rpx;
-	}
-	
-	.btn-group {
+	.summary-item {
 		display: flex;
 		gap: 20rpx;
+		margin-bottom: 24rpx;
 	}
 	
-	.cancel-btn {
-		padding: 20rpx 40rpx;
-		background: #fff;
-		border: 2rpx solid #ddd;
-		border-radius: 40rpx;
+	.summary-item-img {
+		width: 120rpx;
+		height: 120rpx;
+		border-radius: 16rpx;
+		background: #ffffff;
+	}
+	
+	.summary-item-info {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+	}
+	
+	.summary-item-name {
 		font-size: 28rpx;
+		font-weight: 600;
+		color: #1a1c19;
+		margin-bottom: 8rpx;
+	}
+	
+	.summary-item-spec {
+		font-size: 22rpx;
+		color: #707973;
+		margin-bottom: 8rpx;
+	}
+	
+	.summary-item-price {
+		font-size: 28rpx;
+		font-weight: 700;
+		color: #0f5238;
+	}
+	
+	.summary-divider {
+		height: 2rpx;
+		background: rgba(191, 201, 193, 0.3);
+		margin: 30rpx 0;
+	}
+	
+	.summary-row {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 20rpx;
+	}
+	
+	.summary-row.total {
+		margin-top: 30rpx;
+		padding-top: 20rpx;
+		border-top: 2rpx solid rgba(191, 201, 193, 0.3);
+	}
+	
+	.summary-label {
+		font-size: 26rpx;
+		color: #707973;
+	}
+	
+	.summary-row.total .summary-label {
+		font-size: 32rpx;
+		font-weight: 700;
+		color: #1a1c19;
+	}
+	
+	.summary-value {
+		font-size: 26rpx;
+		color: #1a1c19;
+		font-weight: 500;
+	}
+	
+	.summary-value.free {
+		color: #0f5238;
+	}
+	
+	.total-price {
+		font-size: 44rpx;
+		font-weight: 800;
+		color: #0f5238;
+	}
+	
+	.confirm-btn {
+			width: 100%;
+			margin-top: 40rpx;
+			padding: 24rpx 0;
+			background: linear-gradient(135deg, #0f5238 0%, #2d6a4f 100%);
+			color: #ffffff;
+			font-size: 28rpx;
+			font-weight: 700;
+			border-radius: 20rpx;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 10rpx;
+			box-shadow: 0 6rpx 24rpx rgba(15, 82, 56, 0.2);
+		}
+	
+	.security-badge {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8rpx;
+		margin-top: 24rpx;
+		font-size: 22rpx;
+		color: #707973;
+		letter-spacing: 2rpx;
+		text-transform: uppercase;
+	}
+	
+	/* 网络诊断按钮 */
+	.network-check-wrapper {
+		display: flex;
+		justify-content: center;
+		margin-top: 20rpx;
+		animation: fadeIn 0.3s ease-in;
+	}
+	
+	.network-check-btn {
+		display: flex;
+		align-items: center;
+		gap: 8rpx;
+		padding: 12rpx 24rpx;
+		background: #f0f0eb;
+		border: 1rpx solid #d0d0c8;
+		border-radius: 40rpx;
+		font-size: 24rpx;
 		color: #666;
+		line-height: 1.2;
 	}
 	
-	.pay-btn {
-		padding: 20rpx 60rpx;
-		background: linear-gradient(to right, #39bf23, #2da31a);
-		border-radius: 40rpx;
-		font-size: 28rpx;
-		color: #fff;
+	.network-check-btn::after {
 		border: none;
 	}
 	
-	.pay-btn[disabled] {
-		background: #ccc;
+	@keyframes fadeIn {
+		from { opacity: 0; transform: translateY(-10rpx); }
+		to { opacity: 1; transform: translateY(0); }
 	}
 	
-	.timeout-modal, .pay-modal {
-		position: fixed;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		background: rgba(0,0,0,0.5);
+	/* 新鲜承诺 */
+	.promise-section {
 		display: flex;
-		align-items: center;
-		justify-content: center;
-		z-index: 999;
+		gap: 20rpx;
+		padding: 30rpx;
+		margin: 0 30rpx 30rpx;
+		background: #f4f4ef;
+		border-radius: 24rpx;
 	}
 	
-	.modal-content {
-		width: 80%;
-		background: #fff;
-		border-radius: 20rpx;
-		padding: 60rpx 40rpx;
-		text-align: center;
+	.promise-content {
+		flex: 1;
 	}
 	
-	.modal-title {
-		font-size: 36rpx;
-		font-weight: bold;
-		margin: 30rpx 0 20rpx;
+	.promise-title {
 		display: block;
+		font-size: 22rpx;
+		font-weight: 700;
+		color: #1a1c19;
+		margin-bottom: 8rpx;
+		text-transform: uppercase;
+		letter-spacing: 2rpx;
 	}
 	
-	.modal-desc {
-		font-size: 28rpx;
-		color: #999;
-		display: block;
-		margin-bottom: 40rpx;
+	.promise-desc {
+		font-size: 22rpx;
+		color: #707973;
+		line-height: 1.5;
 	}
 	
-	.modal-btn {
-		width: 100%;
-		padding: 24rpx 0;
-		background: #f5f5f5;
-		border-radius: 40rpx;
-		font-size: 30rpx;
-		color: #333;
+	.bottom-placeholder {
+		height: 40rpx;
 	}
 	
-	.modal-btn.primary {
-		background: linear-gradient(to right, #39bf23, #2da31a);
-		color: #fff;
-	}
-	
-	.pay-animation {
-		animation: scaleIn 0.5s ease;
-	}
-	
-	@keyframes scaleIn {
-		0% { transform: scale(0); }
-		50% { transform: scale(1.2); }
-		100% { transform: scale(1); }
-	}
+	/* 弹窗 */
+.modal-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background: rgba(0, 0, 0, 0.6);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 1000;
+}
+
+.modal-content {
+	background: #ffffff;
+	border-radius: 36rpx;
+	padding: 60rpx;
+	width: 80%;
+	text-align: center;
+}
+
+.modal-content.success {
+	background: #f4f4ef;
+	border-radius: 36rpx;
+	padding: 60rpx;
+	width: 80%;
+	text-align: center;
+}
+
+.success-area {
+	position: relative;
+	margin-bottom: 40rpx;
+}
+
+.success-circle {
+	width: 120rpx;
+	height: 120rpx;
+	border-radius: 50%;
+	background: #0f5238;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0 auto 30rpx;
+	box-shadow: 0 8rpx 30rpx rgba(15, 82, 56, 0.3);
+}
+
+.success-inner {
+	width: 80rpx;
+	height: 80rpx;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.2);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.plant-badge {
+	position: absolute;
+	top: 0;
+	right: 50%;
+	transform: translateX(50%);
+	background: #ffffff;
+	border-radius: 50%;
+	width: 60rpx;
+	height: 60rpx;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 4rpx 16rpx rgba(15, 82, 56, 0.1);
+}
+
+.success-text {
+	margin-bottom: 40rpx;
+}
+
+.success-title {
+	display: block;
+	font-size: 40rpx;
+	font-weight: 700;
+	color: #1a1c19;
+	margin-bottom: 20rpx;
+}
+
+.success-desc {
+	display: block;
+	font-size: 28rpx;
+	color: #707973;
+	margin-bottom: 40rpx;
+}
+
+.order-card {
+	background: #ffffff;
+	border-radius: 24rpx;
+	padding: 30rpx;
+	margin-bottom: 40rpx;
+	box-shadow: 0 4rpx 20rpx rgba(15, 82, 56, 0.05);
+}
+
+.order-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 16rpx 0;
+}
+
+.order-row.border-bottom {
+	border-bottom: 2rpx solid rgba(191, 201, 193, 0.3);
+}
+
+.order-label {
+	font-size: 26rpx;
+	color: #707973;
+}
+
+.order-value {
+	font-size: 26rpx;
+	color: #1a1c19;
+	font-weight: 600;
+}
+
+.order-amount {
+	font-size: 32rpx;
+	font-weight: 700;
+	color: #0f5238;
+}
+
+.action-buttons {
+	display: flex;
+	flex-direction: column;
+	gap: 20rpx;
+}
+
+.btn-primary {
+	width: 100%;
+	padding: 28rpx 0;
+	background: linear-gradient(135deg, #0f5238 0%, #2d6a4f 100%);
+	color: #ffffff;
+	font-size: 30rpx;
+	font-weight: 600;
+	border-radius: 20rpx;
+	border: none;
+	box-shadow: 0 6rpx 24rpx rgba(15, 82, 56, 0.2);
+}
+
+.btn-secondary {
+	width: 100%;
+	padding: 28rpx 0;
+	background: #ffffff;
+	color: #1a1c19;
+	font-size: 30rpx;
+	font-weight: 600;
+	border-radius: 20rpx;
+	border: 2rpx solid #bfc9c1;
+}
+
+.modal-btn {
+	width: 100%;
+	padding: 28rpx 0;
+	background: #f4f4ef;
+	color: #1a1c19;
+	font-size: 30rpx;
+	font-weight: 600;
+	border-radius: 20rpx;
+	border: none;
+}
+
+.modal-btn.primary {
+	background: linear-gradient(135deg, #0f5238 0%, #2d6a4f 100%);
+	color: #ffffff;
+}
 </style>

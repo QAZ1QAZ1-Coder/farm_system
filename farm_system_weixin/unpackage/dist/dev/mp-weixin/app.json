@@ -3,21 +3,32 @@
     "pages/index/index",
     "pages/login/login",
     "pages/register/register",
-    "pages/product/product",
+    "pages/goods/list",
+    "pages/merchant/store",
     "pages/order/order",
     "pages/my/my",
     "pages/product/detail",
     "pages/address/address",
-    "pages/my/mydetil",
+    "pages/my/mydetail",
     "pages/order/detail",
     "pages/cart/cart",
     "pages/settle/settle",
+    "pages/user/favorites",
+    "pages/user/comment-center",
     "pages/user/security",
+    "pages/user/followed-shops",
     "pages/about/about",
     "pages/comment/publish",
-    "pages/comment/list"
+    "pages/comment/list",
+    "pages/comment/append",
+    "pages/bankcard/bind",
+    "pages/webview/webview",
+    "pages/message/index",
+    "pages/message/detail",
+    "pages/order/refund-detail",
+    "pages/pay/success",
+    "pages/product/product"
   ],
-  "subPackages": [],
   "window": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "助农农产品",
@@ -37,22 +48,16 @@
         "text": "首页"
       },
       {
-        "pagePath": "pages/product/product",
-        "iconPath": "static/tabbar/product.png",
-        "selectedIconPath": "static/tabbar/product-active.png",
-        "text": "商品"
+        "pagePath": "pages/message/index",
+        "iconPath": "static/tabbar/message.png",
+        "selectedIconPath": "static/tabbar/message-active.png",
+        "text": "消息"
       },
       {
         "pagePath": "pages/cart/cart",
-        "iconPath": "/static/tabbar/product.png",
-        "selectedIconPath": "/static/tabbar/product-active.png",
+        "iconPath": "static/tabbar/cart.png",
+        "selectedIconPath": "static/tabbar/cart-active.png",
         "text": "购物车"
-      },
-      {
-        "pagePath": "pages/order/order",
-        "iconPath": "static/tabbar/order.png",
-        "selectedIconPath": "static/tabbar/order-active.png",
-        "text": "订单"
       },
       {
         "pagePath": "pages/my/my",
@@ -61,6 +66,15 @@
         "text": "我的"
       }
     ]
+  },
+  "requiredPrivateInfos": [
+    "getLocation",
+    "chooseLocation"
+  ],
+  "permission": {
+    "scope.userLocation": {
+      "desc": "你的位置信息将用于小程序位置接口的效果展示，为您推荐附近的优质农产品"
+    }
   },
   "usingComponents": {}
 }

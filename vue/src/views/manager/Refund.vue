@@ -158,7 +158,7 @@ const data = reactive({
 })
 
 const load = () => {
-  request.get('/orders/refundOrders').then(res => {
+  request.get('/api/orders/refundOrders').then(res => {
     if (res.code === '200') {
       data.tableData = res.data || []
     }
@@ -206,7 +206,7 @@ const submitAudit = () => {
       : null
   }
 
-  request.put('/orders/auditRefund', submitData).then(res => {
+  request.put('/api/orders/auditRefund', submitData).then(res => {
     if (res.code === '200') {
       ElMessage.success('审核完成')
       data.auditVisible = false

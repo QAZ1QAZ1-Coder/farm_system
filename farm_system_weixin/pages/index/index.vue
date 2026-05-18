@@ -1,495 +1,728 @@
-<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
 	<view class="container">
-		<!-- 轮播图 -->
-		<view class="banner-section">
-			<swiper class="banner-swiper" :autoplay="true" :interval="3000" :duration="500" circular>
-				<swiper-item v-for="(banner, index) in banners" :key="index">
-					<image 
-						:src="banner.image" 
-						mode="aspectFill" 
-						class="banner-image"
-						@error="onBannerImageError"
-					></image>
-				</swiper-item>
-			</swiper>
-		</view>
-		
-		<!-- 公告栏（仿跑腿系统样式） -->
-		<view class="notice-section" v-if="notices.length > 0">
-			<uni-notice-bar 
-				show-icon 
-				:single="true"
-				:text="currentNoticeContent"
-			></uni-notice-bar>
-		</view>
-		
-		<!-- 热门推荐 -->
-		<view class="section">
-			<view class="section-title">
-				<text class="title">热门推荐</text>
-				<text class="subtitle">源于乡间鲜在舌尖</text>
+		<!-- 顶部导航栏 -->
+		<view class="header">
+			<view class="brand">禾作计划</view>
+			<view class="location" @click="refreshLocation">
+				<uni-icons type="location" size="16" color="#0f5238"></uni-icons>
+				<text class="location-text" v-if="!isLocating">{{ locationText }}</text>
+				<text class="location-text" v-else>定位中...</text>
+				<uni-icons v-if="!isLocating" type="refresh" size="14" color="#0f5238"></uni-icons>
 			</view>
-			<view class="product-list" v-if="hotProducts.length > 0">
+		</view>
+		
+		<!-- 搜索栏 -->
+		<view class="search-bar">
+			<view class="search-box">
+				<uni-icons type="search" size="16" color="#707973"></uni-icons>
+				<input 
+					class="search-input" 
+					placeholder="搜索农产品"
+					placeholder-class="search-placeholder"
+					v-model="searchKeyword"
+					@confirm="onSearch"
+				/>
+				<text class="clear-btn" v-if="searchKeyword" @click="clearSearch">×</text>
+			</view>
+		</view>
+		
+		<!-- 分类图标区域 -->
+		<scroll-view class="category-section" scroll-x="true" show-scrollbar="false">
+			<view class="category-container">
 				<view 
-					class="product-card" 
-					v-for="product in hotProducts" 
-					:key="product.id"
+					class="category-item" 
+					v-for="(category, index) in categories" 
+					:key="category.id"
+					@click="goToCategory(category)"
 				>
-					<view class="product-image" @click="viewProductDetail(product.id)">
-						<image 
-							:src="product.img || '/static/images/product-default.png'" 
-							mode="aspectFill"
-							class="product-img"
-							@error="onProductImageError"
-						></image>
+					<view class="category-icon" :class="'icon-' + (index % 4)">
+						<image :src="getCategoryImage(category.name)" mode="aspectFill" class="category-image"></image>
 					</view>
-					<view class="product-info">
-						<text class="product-name" @click="viewProductDetail(product.id)">{{ product.name || '商品名称' }}</text>
-						<text class="product-desc" @click="viewProductDetail(product.id)">{{ product.descr || '新鲜农产品' }}</text>
-						
-						<!-- 特色信息 -->
-						<text class="product-specials" v-if="product.specials">{{ product.specials }}</text>
-						
-						<view class="product-bottom">
-							<view class="price-section">
-								<text class="product-price">¥{{ product.price || '0.00' }}</text>
-								<text class="product-unit">/{{ product.unit || '斤' }}</text>
+					<text class="category-name">{{ category.name }}</text>
+				</view>
+			</view>
+		</scroll-view>
+		
+		<!-- 新品上架 -->
+		<view class="section">
+			<view class="section-header">
+				<text class="section-title">新品上架</text>
+				<text class="view-all" @click="viewAll('new')">查看全部 →</text>
+			</view>
+			
+			<view class="new-products-grid">
+				<view class="new-product-card" 
+					v-for="product in newProducts" 
+					:key="product.id"
+					@click="goToDetail(product.id)"
+				>
+					<view class="new-product-image-wrapper">
+						<image 
+							:src="getImageUrl(product.goodsImg)" 
+							mode="aspectFill"
+							class="new-product-image"
+						/>
+						<view class="new-product-tag">
+							<text class="new-product-tag-text">有机农场</text>
+						</view>
+					</view>
+					<view class="new-product-info">
+						<text class="new-product-name">{{ product.goodsName }}</text>
+						<text class="new-product-descr" v-if="product.descr || product.specials">{{ product.descr || product.specials }}</text>
+						<view class="new-product-price-row">
+							<text class="new-product-price">¥{{ product.price }}</text>
+						</view>
+						<view class="new-product-actions">
+							<view class="new-product-cart" @click.stop="addToCart(product.id)">
+								<image src="/static/tabbar/product.png" mode="aspectFit" style="width: 30rpx; height: 30rpx;"></image>
 							</view>
-							<view class="action-section">
-								<text class="store">库存: {{ product.store || 0 }}</text>
-								<button class="buy-btn" @click.stop="buyNow(product)">立即购买</button>
+							<view class="new-product-buy" @click.stop="buyNow(product.id)">
+								<text class="new-product-buy-text">购买</text>
 							</view>
 						</view>
 					</view>
 				</view>
 			</view>
-			<view class="empty-state" v-else>
-				<text>暂无商品数据</text>
+		</view>
+		
+		<!-- 限时抢购 -->
+		<view class="section">
+			<view class="section-header">
+				<text class="section-title">限时抢购</text>
+			</view>
+			
+			<view class="flash-sale-grid">
+				<view class="flash-sale-item" 
+					v-for="(product, index) in flashSaleProducts" 
+					:key="product.id"
+					@click="goToDetail(product.id)"
+				>
+					<view class="flash-sale-image-wrapper">
+						<image 
+							:src="getImageUrl(product.goodsImg)" 
+							mode="aspectFill"
+							class="flash-sale-image"
+						/>
+						<view class="flash-sale-tag" v-if="product.discount">
+							<text class="flash-sale-tag-text">{{ product.discount }}折</text>
+						</view>
+					</view>
+					<text class="flash-sale-name">{{ product.goodsName }}</text>
+					<view class="flash-sale-price-row">
+						<text class="flash-sale-price">¥{{ product.price }}</text>
+						<view class="flash-sale-buy" @click.stop="buyNow(product.id)">
+							<text class="flash-sale-buy-text">购买</text>
+						</view>
+					</view>
+				</view>
 			</view>
 		</view>
 		
+		<!-- 底部占位 -->
+		<view class="bottom-placeholder"></view>
 	</view>
 </template>
 
 <script>
-	export default {
-		data() {
-			return {
-				// 固定推荐的商品ID列表 - 参考HomeActivity.java
-				featuredProductIds: [8, 40, 65, 85, 146, 161],
-				hotProducts: [],
-				notices: [], // 公告列表
-				currentNoticeContent: '', // 当前显示的公告内容
-				noticeInterval: null, // 公告轮播定时器
-				currentNoticeIndex: 0, // 当前公告索引
-				banners: [
-					{ image: '/static/images/banner1.png' },
-					{ image: '/static/images/banner2.png' },
-					{ image: '/static/images/banner3.png' }
-				],
-				hasDefaultAddress: false,
-				isCreatingOrder: false,
-				defaultAddress: null
+import locationUtil from '../../utils/location.js'
+import { getImageUrl } from '../../utils/image.js'
+
+export default {
+	data() {
+		return {
+			searchKeyword: '',
+			locationText: '定位中...',
+			isLocating: false,
+			categories: [],
+		newProducts: [],
+		flashSaleProducts: []
+		}
+	},
+	onLoad() {
+		this.initLocation()
+		this.loadCategories()
+		this.loadHomeData()
+	},
+	
+	onPullDownRefresh() {
+		this.loadCategories()
+		this.loadHomeData()
+		setTimeout(() => {
+			uni.stopPullDownRefresh()
+		}, 800)
+	},
+	
+	methods: {
+		/**
+		 * 初始化定位
+		 * 优先使用缓存，减少API调用
+		 */
+		async initLocation() {
+			// 先检查缓存，如果有缓存直接使用
+			const cached = locationUtil.getLocationCache()
+			if (cached && cached.simpleAddress) {
+				console.log('【首页】使用缓存定位:', cached.simpleAddress)
+				this.locationText = cached.simpleAddress
+				return
+			}
+			
+			// 没有缓存，获取定位
+			try {
+				this.isLocating = true
+				const simpleAddress = await locationUtil.getSimpleAddress()
+				this.locationText = simpleAddress
+			} catch (error) {
+				console.error('初始化定位失败:', error)
+				this.locationText = locationUtil.DEFAULT_CITY || '成都市武侯区'
+			} finally {
+				this.isLocating = false
 			}
 		},
-		onLoad() {
-			this.loadHomeData()
-			this.checkDefaultAddress()
-		},
-		onShow() {
-			this.checkDefaultAddress()
-			// 页面显示时启动公告轮播
-			this.startNoticeRotation()
-		},
-		onHide() {
-			// 页面隐藏时清除定时器
-			this.clearNoticeRotation()
-		},
-		onUnload() {
-			// 页面卸载时清除定时器
-			this.clearNoticeRotation()
-		},
-		onPullDownRefresh() {
-			this.loadHomeData().finally(() => {
-				uni.stopPullDownRefresh()
+		
+		/**
+		 * 刷新定位（强制刷新）
+		 */
+		async refreshLocation() {
+			if (this.isLocating) {
+				console.log('【首页】正在定位中，跳过重复请求')
+				return
+			}
+			
+			uni.showLoading({
+				title: '定位中...',
+				mask: true
 			})
-		},
-		methods: {
-			// 启动公告轮播
-			startNoticeRotation() {
-				if (this.notices.length <= 1) return
-				
-				this.clearNoticeRotation()
-				
-				this.noticeInterval = setInterval(() => {
-					this.currentNoticeIndex++
-					if (this.currentNoticeIndex >= this.notices.length) {
-						this.currentNoticeIndex = 0
-					}
-					this.currentNoticeContent = this.notices[this.currentNoticeIndex].title
-				}, 5000) // 5秒切换一次
-			},
 			
-			// 清除公告轮播定时器
-			clearNoticeRotation() {
-				if (this.noticeInterval) {
-					clearInterval(this.noticeInterval)
-					this.noticeInterval = null
-				}
-			},
+			this.isLocating = true
 			
-			async checkDefaultAddress() {
-				const user = uni.getStorageSync('user') || {}
-				if (!user.id) {
-					this.hasDefaultAddress = false
-					this.defaultAddress = null
-					return
-				}
+			try {
+				// 强制刷新 = true
+				const simpleAddress = await locationUtil.getSimpleAddress(true)
+				this.locationText = simpleAddress
 				
-				try {
-					const res = await this.$request.get(`/address/selectByUserId/${user.id}`)
-					
-					if (res && res.code === '200') {
-						const addressList = res.data || []
-						const defaultAddress = addressList.find(item => item.isDefault)
-						
-						if (!defaultAddress && addressList.length > 0) {
-							this.defaultAddress = addressList[0]
-							this.hasDefaultAddress = true
-						} else if (defaultAddress) {
-							this.defaultAddress = defaultAddress
-							this.hasDefaultAddress = true
-						} else {
-							this.defaultAddress = null
-							this.hasDefaultAddress = false
-						}
-						
-						console.log('首页检查默认地址结果:', {
-							userId: user.id,
-							addressListLength: addressList.length,
-							hasDefault: this.hasDefaultAddress,
-							defaultAddress: this.defaultAddress
-						})
-					} else {
-						this.defaultAddress = null
-						this.hasDefaultAddress = false
-					}
-				} catch (error) {
-					console.error('首页检查地址失败:', error)
-					this.defaultAddress = null
-					this.hasDefaultAddress = false
-				}
-			},
-			
-			async loadHomeData() {
-				try {
-					console.log('开始加载首页数据...')
-					
-					// 1. 先加载所有商品
-					const goodsRes = await this.$request.get('/goods/selectAll')
-					
-					// 2. 加载公告
-					const noticeRes = await this.$request.get('/notice/selectAll')
-					
-					console.log('商品数据响应:', goodsRes)
-					console.log('公告数据响应:', noticeRes)
-					
-					if (goodsRes && goodsRes.code === '200' && goodsRes.data) {
-						const allGoods = goodsRes.data || []
-						
-						// 筛选固定ID的商品 - 参考HomeActivity.java
-						const featuredGoodsList = []
-						for (const goods of allGoods) {
-							for (const featuredId of this.featuredProductIds) {
-								if (goods.id && goods.id === featuredId) {
-									featuredGoodsList.push(goods)
-									break
-								}
-							}
-							if (featuredGoodsList.length >= 6) {
-								break
-							}
-						}
-						
-						// 处理商品数据格式
-						this.hotProducts = featuredGoodsList.map(product => ({
-							id: product.id,
-							name: product.name,
-							price: product.price,
-							img: product.img ? product.img.replace('localhost', '192.168.88.1') : '',
-							descr: product.description || product.descr,
-							specials: product.tags || product.specials,
-							unit: product.unit,
-							store: product.stock || product.store
-						}))
-						
-						console.log('固定推荐商品数据:', this.hotProducts)
-					} else {
-						console.log('商品API返回失败')
-						this.hotProducts = []
-					}
-					
-					// 处理公告数据
-					if (noticeRes && noticeRes.code === '200' && noticeRes.data) {
-						this.notices = noticeRes.data || []
-						console.log('公告数据:', this.notices)
-						
-						// 设置初始公告内容
-						if (this.notices.length > 0) {
-							this.currentNoticeContent = this.notices[0].title
-							this.currentNoticeIndex = 0
-							
-							// 启动公告轮播
-							this.startNoticeRotation()
-						}
-					} else {
-						console.log('公告API返回失败')
-						this.notices = []
-					}
-					
-				} catch (error) {
-					console.error('加载首页数据失败:', error)
-					uni.showToast({
-						title: '加载失败，请检查网络',
-						icon: 'none'
-					})
-				}
-			},
-			
-			// 立即购买
-			buyNow(product) {
-				const user = uni.getStorageSync('user') || {}
-				if (!user.id) {
-					uni.showToast({
-						title: '请先登录',
-						icon: 'none'
-					})
-					setTimeout(() => {
-						uni.navigateTo({
-							url: '/pages/login/login'
-						})
-					}, 1500)
-					return
-				}
-				
-				uni.navigateTo({
-					url: `/pages/product/detail?id=${product.id}`
+				uni.showToast({
+					title: '定位成功',
+					icon: 'success',
+					duration: 1500
 				})
-			},
-			
-			// 查看商品详情
-			viewProductDetail(productId) {
-				if (productId) {
-					console.log('跳转到商品详情，ID:', productId)
+			} catch (error) {
+				console.error('刷新定位失败:', error)
+				
+				let errorMsg = '定位失败'
+				if (error.message && error.message.includes('拒绝授权')) {
+					errorMsg = '请开启定位权限'
+				} else if (error.errMsg && error.errMsg.includes('auth deny')) {
+					errorMsg = '请开启定位权限'
+				}
+				
+				uni.showToast({
+					title: errorMsg,
+					icon: 'none',
+					duration: 2000
+				})
+				
+				this.locationText = '点击重新定位'
+			} finally {
+				this.isLocating = false
+				uni.hideLoading()
+			}
+		},
+		
+		async loadHomeData() {
+			try {
+				const res = await this.$request.get('/goods/list')
+				console.log('加载首页商品响应:', res)
+				if (res && (res.code === '200' || res.code === 200)) {
+					const list = res.data.list || []
+					this.newProducts = list.slice(0, 4).map(item => ({
+						id: item.id,
+						goodsName: item.name,
+						price: item.price || '0',
+						unit: item.unit || '斤',
+						goodsImg: item.img,
+						descr: item.descr || '',
+						specials: item.specials || '',
+						isNew: true
+					}))
+					this.flashSaleProducts = list.slice(0, 6).map((item, index) => ({
+						id: item.id,
+						goodsName: item.name,
+						price: item.price || '0',
+						unit: item.unit || '斤',
+						goodsImg: item.img,
+						discount: ['5', '6.8', '限时', '立减', '特惠', '买1送1'][index % 6]
+					}))
+					console.log('新品数据:', this.newProducts)
+					console.log('限时抢购数据:', this.flashSaleProducts)
+				}
+			} catch (err) {
+				console.error('加载首页商品失败:', err)
+			}
+		},
+		
+		async loadCategories() {
+			try {
+				const res = await this.$request.get('/category/selectAll')
+				console.log('加载分类响应:', res)
+				if (res && (res.code === '200' || res.code === 200)) {
+					this.categories = res.data || []
+					console.log('分类数据:', this.categories)
+				}
+			} catch (err) {
+				console.error('加载分类失败:', err)
+			}
+		},
+		
+		getCategoryImage(categoryName) {
+			const imageMap = {
+				'蔬菜': '/static/category/蔬菜.png',
+				'水果': '/static/category/水果.png',
+				'农副产品': '/static/category/农副产品.png',
+				'菌菇': '/static/category/菌菇.png',
+				'水产': '/static/category/水产.png',
+				'肉类': '/static/category/肉类.png'
+			}
+			return imageMap[categoryName] || '/static/images/product-default.png'
+		},
+		
+		getImageUrl,
+		
+		async addToCart(goodsId) {
+			const user = uni.getStorageSync('user') || {}
+			if (!user.id) {
+				uni.showToast({
+					title: '请先登录',
+					icon: 'none'
+				})
+				setTimeout(() => {
 					uni.navigateTo({
-						url: `/pages/product/detail?id=${productId}`
-					}).then(() => {
-						console.log('跳转成功')
-					}).catch(err => {
-						console.error('跳转失败:', err)
-						uni.showToast({
-							title: '商品详情页暂不可用',
-							icon: 'none'
-						})
+						url: '/pages/login/login'
+					})
+				}, 1500)
+				return
+			}
+			
+			uni.showLoading({ title: '加入中...' })
+			
+			try {
+				const res = await this.$request.post('/cart/add', {
+					userId: user.id,
+					goodsId: goodsId,
+					num: 1
+				})
+				
+				uni.hideLoading()
+				
+				if (res && res.code === '200') {
+					uni.showToast({
+						title: '已加入购物车',
+						icon: 'success'
 					})
 				} else {
 					uni.showToast({
-						title: '商品信息错误',
+						title: res?.msg || '加入失败',
 						icon: 'none'
 					})
 				}
-			},
-			
-			onBannerImageError(e) {
-				console.log('轮播图加载失败:', e)
-			},
-			
-			onProductImageError(e) {
-				console.log('商品图片加载失败:', e)
+			} catch (error) {
+				uni.hideLoading()
+				console.error('加入购物车失败:', error)
+				uni.showToast({
+					title: '网络错误',
+					icon: 'none'
+				})
 			}
+		},
+		
+		buyNow(goodsId) {
+			const user = uni.getStorageSync('user') || {}
+			if (!user.id) {
+				uni.showToast({
+					title: '请先登录',
+					icon: 'none'
+				})
+				setTimeout(() => {
+					uni.navigateTo({
+						url: '/pages/login/login'
+					})
+				}, 1500)
+				return
+			}
+			
+			uni.navigateTo({
+				url: `/pages/settle/settle?goodsId=${goodsId}&quantity=1`
+			})
+		},
+		
+		goToCategory(category) {
+			uni.navigateTo({
+				url: `/pages/goods/list?category=${category.id}&name=${encodeURIComponent(category.name)}`
+			})
+		},
+		
+		goToDetail(id) {
+			uni.navigateTo({
+				url: `/pages/product/detail?id=${id}`
+			})
+		},
+		
+		goToShop(id) {
+			uni.navigateTo({
+				url: `/pages/merchant/store?id=${id}`
+			})
+		},
+		
+		viewAll(type) {
+			uni.navigateTo({
+				url: `/pages/goods/list?type=${type}`
+			})
+		},
+		
+		onSearch() {
+			if (this.searchKeyword.trim()) {
+				const keyword = this.searchKeyword.trim()
+				uni.navigateTo({
+					url: `/pages/goods/list?keyword=${encodeURIComponent(keyword)}`
+				})
+			}
+		},
+		
+		// 清空搜索
+		clearSearch() {
+			this.searchKeyword = ''
 		}
 	}
+}
 </script>
 
 <style>
 	.container {
-		padding: 20rpx;
-		background-color: #f8f8f8;
 		min-height: 100vh;
+		background-color: #fafaf5;
+		padding-bottom: 20rpx;
 	}
 	
-	/* 轮播图样式 */
-	.banner-section {
-		height: 300rpx;
-		margin-bottom: 20rpx;
-		border-radius: 16rpx;
-		overflow: hidden;
-	}
-	
-	.banner-swiper {
-		height: 100%;
-	}
-	
-	.banner-image {
-		width: 100%;
-		height: 100%;
-	}
-	
-	/* 公告栏样式（仿跑腿系统） */
-	.notice-section {
-		margin-bottom: 20rpx;
-		background: #fff;
-		border-radius: 12rpx;
-		padding: 0 20rpx;
-		box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.08);
-	}
-	
-	.section {
-		margin-bottom: 40rpx;
-		background: #fff;
-		padding: 30rpx;
-		border-radius: 16rpx;
-		box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.08);
-	}
-	
-	.section-title {
-		margin-bottom: 30rpx;
-	}
-	
-	.section-title .title {
-		font-size: 32rpx;
-		font-weight: bold;
-		display: block;
-		margin-bottom: 8rpx;
-	}
-	
-	.section-title .subtitle {
-		font-size: 24rpx;
-		color: #666;
-	}
-	
-	/* 商品列表样式 */
-	.product-list {
-		display: grid;
-		gap: 20rpx;
-	}
-	
-	.product-card {
-		background: #fff;
-		border-radius: 20rpx;
-		padding: 30rpx;
+	/* 顶部导航栏 */
+	.header {
 		display: flex;
-		box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.08);
+		justify-content: space-between;
+		align-items: center;
+		padding: 20rpx 30rpx;
+		background-color: #fafaf5;
 	}
 	
-	.product-image {
-		width: 180rpx;
-		height: 180rpx;
-		border-radius: 16rpx;
-		overflow: hidden;
-		margin-right: 30rpx;
-		flex-shrink: 0;
+	.brand {
+		font-size: 32rpx;
+		font-weight: 700;
+		color: #0f5238;
 	}
 	
-	.product-img {
-		width: 100%;
-		height: 100%;
-		background: #f0f0f0;
+	.location {
+		display: flex;
+		align-items: center;
+		gap: 8rpx;
 	}
 	
-	.product-info {
+	.location-text {
+		font-size: 26rpx;
+		color: #0f5238;
+	}
+	
+	/* 搜索栏 */
+	.search-bar {
+		background-color: #ffffff;
+		padding: 20rpx 30rpx;
+		border-bottom: 1rpx solid rgba(112, 121, 115, 0.1);
+	}
+
+	.search-box {
 		flex: 1;
 		display: flex;
-		flex-direction: column;
-		min-height: 180rpx;
+		align-items: center;
+		background-color: #f5f5f5;
+		border-radius: 40rpx;
+		padding: 16rpx 30rpx;
 	}
-	
-	.product-name {
+
+	.search-input {
+		flex: 1;
+		margin-left: 16rpx;
+		font-size: 28rpx;
+		color: #1a1c19;
+	}
+
+	.search-placeholder {
+		color: #707973;
+	}
+
+	.clear-btn {
 		font-size: 32rpx;
-		font-weight: bold;
-		color: #333;
-		margin-bottom: 8rpx;
-		display: block;
-		overflow: hidden;
-		text-overflow: ellipsis;
+		color: #999;
+		margin-left: 16rpx;
+		cursor: pointer;
+	}
+
+	/* 分类区域 */
+	.category-section {
+		padding: 30rpx 0;
+		background-color: #fafaf5;
 		white-space: nowrap;
 	}
-	
-	.product-desc {
+
+	.category-container {
+		display: inline-flex;
+		padding: 0 30rpx;
+		gap: 40rpx;
+	}
+
+	.category-item {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		min-width: 120rpx;
+	}
+
+	.category-icon {
+			width: 80rpx;
+			height: 80rpx;
+			border-radius: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			margin-bottom: 12rpx;
+		}
+		
+		.category-image {
+			width: 40rpx;
+			height: 40rpx;
+			object-fit: contain;
+			color: #ffffff;
+		}
+
+	.icon-0 {
+		background: transparent;
+	}
+
+	.icon-1 {
+		background: transparent;
+	}
+
+	.icon-2 {
+		background: transparent;
+	}
+
+	.icon-3 {
+		background: transparent;
+	}
+
+	.category-name {
 		font-size: 26rpx;
-		color: #666;
-		line-height: 1.4;
-		margin-bottom: 8rpx;
+		color: #404943;
+		font-weight: 500;
+	}
+
+	/* 区块样式 */
+	.section {
+		margin-top: 30rpx;
+		padding: 0 30rpx;
+	}
+
+	.section-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 24rpx;
+	}
+
+	.section-title {
+		font-size: 36rpx;
+		font-weight: 700;
+		color: #1a1c19;
+	}
+
+	.view-all {
+		font-size: 26rpx;
+		color: #0f5238;
+		font-weight: 500;
+	}
+
+	/* 新品上架网格布局 */
+	.new-products-grid {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 24rpx;
+		padding-bottom: 20rpx;
+	}
+
+	.new-product-card {
+		background-color: #ffffff;
+		border-radius: 16rpx;
+		overflow: hidden;
+		box-shadow: 0 4rpx 20rpx rgba(15, 82, 56, 0.05);
+	}
+
+	.new-product-image-wrapper {
+		position: relative;
+	}
+
+	.new-product-image {
+		width: 100%;
+		height: 280rpx;
+		object-fit: cover;
+	}
+
+	.new-product-tag {
+		position: absolute;
+		bottom: 16rpx;
+		left: 16rpx;
+		background-color: rgba(0, 0, 0, 0.6);
+		color: #ffffff;
+		font-size: 20rpx;
+		padding: 8rpx 16rpx;
+		border-radius: 20rpx;
+	}
+
+	.new-product-tag-text {
+		font-size: 20rpx;
+	}
+
+	.new-product-info {
+		padding: 20rpx;
+	}
+
+	.new-product-name {
+		font-size: 28rpx;
+		font-weight: 600;
+		color: #1a1c19;
+		margin-bottom: 12rpx;
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 	}
-	
-	.product-specials {
-		font-size: 24rpx;
-		color: #999;
-		line-height: 1.4;
-		margin-bottom: 20rpx;
+
+	.new-product-descr {
+		font-size: 22rpx;
+		color: #707973;
+		margin-bottom: 12rpx;
 		display: -webkit-box;
 		-webkit-line-clamp: 1;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 	}
-	
-	.product-bottom {
+
+	.new-product-price-row {
+		margin-bottom: 16rpx;
+	}
+
+	.new-product-price {
+		font-size: 32rpx;
+		font-weight: 700;
+		color: #0f5238;
+	}
+
+	.new-product-actions {
 		display: flex;
-		align-items: flex-end;
 		justify-content: space-between;
-		margin-top: auto;
-	}
-	
-	.price-section {
-		display: flex;
-		align-items: baseline;
-	}
-	
-	.product-price {
-		font-size: 36rpx;
-		font-weight: bold;
-		color: #ff4757;
-	}
-	
-	.product-unit {
-		font-size: 24rpx;
-		color: #999;
-		margin-left: 8rpx;
-	}
-	
-	.action-section {
-		display: flex;
 		align-items: center;
+	}
+
+	.new-product-cart {
+			width: 72rpx;
+			height: 72rpx;
+			background-color: #0f5238;
+			border-radius: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			box-shadow: 0 4rpx 12rpx rgba(15, 82, 56, 0.3);
+		}
+
+	.new-product-buy {
+		flex: 1;
+		background-color: #0f5238;
+		color: #ffffff;
+		font-size: 26rpx;
+		font-weight: 600;
+		padding: 12rpx 0;
+		border-radius: 25rpx;
+		text-align: center;
+		margin-left: 16rpx;
+	}
+
+	/* 限时抢购网格 */
+	.flash-sale-grid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
 		gap: 20rpx;
 	}
-	
-	.store {
-		font-size: 24rpx;
-		color: #999;
+
+	.flash-sale-item {
+		background-color: #ffffff;
+		border-radius: 12rpx;
+		overflow: hidden;
+		box-shadow: 0 4rpx 20rpx rgba(15, 82, 56, 0.05);
 	}
-	
-	.buy-btn {
-		background: #4CD964;
-		color: #fff;
-		border: none;
-		border-radius: 8rpx;
-		padding: 12rpx 20rpx;
+
+	.flash-sale-image-wrapper {
+		position: relative;
+	}
+
+	.flash-sale-image {
+		width: 100%;
+		height: 160rpx;
+		object-fit: cover;
+	}
+
+	.flash-sale-tag {
+		position: absolute;
+		top: 12rpx;
+		left: 12rpx;
+		background-color: #e07a5f;
+		color: #ffffff;
+		font-size: 18rpx;
+		padding: 6rpx 12rpx;
+		border-radius: 16rpx;
+	}
+
+	.flash-sale-tag-text {
+		font-size: 18rpx;
+	}
+
+	.flash-sale-name {
 		font-size: 24rpx;
-		min-width: 120rpx;
-		height: 60rpx;
+		color: #1a1c19;
+		margin: 12rpx 12rpx 8rpx;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.flash-sale-price-row {
 		display: flex;
+		justify-content: space-between;
 		align-items: center;
-		justify-content: center;
+		margin: 0 12rpx 12rpx;
 	}
-	
-	.empty-state {
+
+	.flash-sale-price {
+		font-size: 26rpx;
+		font-weight: 700;
+		color: #0f5238;
+	}
+
+	.flash-sale-buy {
+		background-color: #0f5238;
+		color: #ffffff;
+		font-size: 20rpx;
+		padding: 6rpx 16rpx;
+		border-radius: 16rpx;
 		text-align: center;
-		padding: 60rpx 0;
-		color: #999;
-		font-size: 28rpx;
+	}
+
+	/* 底部占位 */
+	.bottom-placeholder {
+		height: 100rpx;
 	}
 </style>

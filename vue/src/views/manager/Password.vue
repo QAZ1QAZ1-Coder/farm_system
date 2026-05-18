@@ -20,7 +20,7 @@
 </template>
 
 <script setup>
-import { reactive } from "vue"
+import { reactive, computed } from "vue"
 import request from "@/utils/request";
 import { ElMessage } from "element-plus";
 import router from "@/router";
@@ -31,12 +31,20 @@ const data = reactive({
     newPassword: '',
     confirmPassword: ''
   },
-  userInfo: JSON.parse(localStorage.getItem('system-user') || '{}')
+  userInfo: JSON.parse(localStorage.getItem('system-user') || '{}'),
+  merchantInfo: JSON.parse(localStorage.getItem('system-merchant') || '{}')
+})
+
+const isMerchant = computed(() => {
+  return data.merchantInfo.role === 'MERCHANT' && data.merchantInfo.id
+})
+
+const currentUser = computed(() => {
+  return isMerchant.value ? data.merchantInfo : data.userInfo
 })
 
 // 修改密码
 const save = () => {
-  // 验证输入
   if (!data.form.password) {
     ElMessage.error('请输入原密码')
     return
@@ -50,29 +58,28 @@ const save = () => {
     return
   }
 
-  // 验证密码一致性
   if (data.form.newPassword !== data.form.confirmPassword) {
     ElMessage.error('新密码和确认密码不一致')
     return
   }
 
-  // 构建请求数据
   const requestData = {
-    username: data.userInfo.username,
+    username: currentUser.value.username,
     password: data.form.password,
     newPassword: data.form.newPassword,
-    role: data.userInfo.role || 'USER'
+    role: currentUser.value.role || (isMerchant.value ? 'MERCHANT' : 'USER')
   }
 
-  console.log('修改密码请求数据:', requestData)
-
-  request.put('/updatePassword', requestData).then(res => {
+  request.put('/api/updatePassword', requestData).then(res => {
     if (res.code === '200') {
       ElMessage.success('修改密码成功')
-      // 清空缓存
-      localStorage.removeItem('system-user')
-      // 跳转到登录页
-      router.push('/login')
+      if (isMerchant.value) {
+        localStorage.removeItem('system-merchant')
+        router.push('/merchant-login')
+      } else {
+        localStorage.removeItem('system-user')
+        router.push('/login')
+      }
     } else {
       ElMessage.error(res.msg || '修改密码失败')
     }

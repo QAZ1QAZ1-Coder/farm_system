@@ -3,6 +3,8 @@ package com.example.utils;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -12,6 +14,8 @@ import java.util.Map;
 
 @Component
 public class JwtTokenUtil {
+
+    private static final Logger log = LoggerFactory.getLogger(JwtTokenUtil.class);
 
     @Value("${jwt.secret:mySecretKey}")
     private String secret;
@@ -79,6 +83,7 @@ public class JwtTokenUtil {
             getClaimsFromToken(token);
             return true;
         } catch (Exception e) {
+            log.warn("Token验证失败: {}", e.getMessage());
             return false;
         }
     }

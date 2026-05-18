@@ -5,73 +5,85 @@ import com.example.entity.Category;
 import com.example.service.CategoryService;
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-
-/**
- * 系统公告前端操作接口
- **/
 @RestController
-@RequestMapping("/category")
+@RequestMapping("/admin/category")
 public class CategoryController {
+
     @Resource
     private CategoryService categoryService;
 
-    /**
-     * 新增
-     */
     @PostMapping("/add")
-    public Result add(@RequestBody Category category) {
+    public Result add(@RequestBody Category category, HttpServletRequest request) {
+        String role = (String) request.getAttribute("role");
+        if (!"ADMIN".equals(role) && !"admin".equals(role)) {
+            return Result.error("无权限操作");
+        }
+        if (category.getName() == null || category.getName().trim().isEmpty()) {
+            return Result.error("分类名称不能为空");
+        }
         categoryService.add(category);
         return Result.success();
     }
 
-    /**
-     * 删除
-     */
     @DeleteMapping("/delete/{id}")
-    public Result deleteById(@PathVariable Integer id) {
+    public Result deleteById(@PathVariable Integer id, HttpServletRequest request) {
+        String role = (String) request.getAttribute("role");
+        if (!"ADMIN".equals(role) && !"admin".equals(role)) {
+            return Result.error("无权限操作");
+        }
+        int goodsCount = categoryService.countGoodsByCategoryId(id);
+        if (goodsCount > 0) {
+            return Result.error("该分类下还有 " + goodsCount + " 件商品，无法删除");
+        }
         categoryService.deleteById(id);
         return Result.success();
     }
 
-    /**
-     * 修改
-     */
     @PutMapping("/update")
-    public Result updateById(@RequestBody Category category) {
+    public Result updateById(@RequestBody Category category, HttpServletRequest request) {
+        String role = (String) request.getAttribute("role");
+        if (!"ADMIN".equals(role) && !"admin".equals(role)) {
+            return Result.error("无权限操作");
+        }
+        if (category.getName() == null || category.getName().trim().isEmpty()) {
+            return Result.error("分类名称不能为空");
+        }
         categoryService.updateById(category);
         return Result.success();
     }
 
-    /**
-     * 根据id查询
-     */
     @GetMapping("/selectById/{id}")
     public Result selectById(@PathVariable Integer id) {
         Category category = categoryService.selectById(id);
         return Result.success(category);
     }
 
-    /**
-     * 查询所有
-     */
     @GetMapping("/selectAll")
     public Result selectAll(Category category) {
         List<Category> list = categoryService.selectAll(category);
         return Result.success(list);
     }
 
-    /**
-     * 分页查询
-     */
     @GetMapping("/selectPage")
-    public Result selectPage(Category category,
+    public Result selectPage(@RequestParam(required = false) String name,
+                             @RequestParam(required = false) String status,
                              @RequestParam(defaultValue = "1") Integer pageNum,
                              @RequestParam(defaultValue = "10") Integer pageSize) {
+        Category category = new Category();
+        category.setName(name);
+        category.setStatus(status);
         PageInfo<Category> page = categoryService.selectPage(category, pageNum, pageSize);
         return Result.success(page);
+    }
+
+    @GetMapping("/tree")
+    public Result selectTree() {
+        List<Category> tree = categoryService.selectTree();
+        return Result.success(tree);
     }
 }

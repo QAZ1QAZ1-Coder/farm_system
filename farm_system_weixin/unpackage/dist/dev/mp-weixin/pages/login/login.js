@@ -1,366 +1,757 @@
-(global["webpackJsonp"] = global["webpackJsonp"] || []).push([["pages/login/login"],{
-
-/***/ 50:
-/*!***************************************************************************************************************!*\
-  !*** E:/java-spring-boot/javaEE 2025/farm_system/farm_system_weixin/main.js?{"page":"pages%2Flogin%2Flogin"} ***!
-  \***************************************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
 "use strict";
-/* WEBPACK VAR INJECTION */(function(wx, createPage) {
-
-var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ 4);
-__webpack_require__(/*! uni-pages */ 30);
-var _vue = _interopRequireDefault(__webpack_require__(/*! vue */ 25));
-var _login = _interopRequireDefault(__webpack_require__(/*! ./pages/login/login.vue */ 51));
-// @ts-ignore
-wx.__webpack_require_UNI_MP_PLUGIN__ = __webpack_require__;
-createPage(_login.default);
-/* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./node_modules/@dcloudio/uni-mp-weixin/dist/wx.js */ 1)["default"], __webpack_require__(/*! ./node_modules/@dcloudio/uni-mp-weixin/dist/index.js */ 2)["createPage"]))
-
-/***/ }),
-
-/***/ 51:
-/*!********************************************************************************************!*\
-  !*** E:/java-spring-boot/javaEE 2025/farm_system/farm_system_weixin/pages/login/login.vue ***!
-  \********************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _login_vue_vue_type_template_id_b237504c___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! ./login.vue?vue&type=template&id=b237504c& */ 52);
-/* harmony import */ var _login_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./login.vue?vue&type=script&lang=js& */ 54);
-/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _login_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _login_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__[key]; }) }(__WEBPACK_IMPORT_KEY__));
-/* harmony import */ var _login_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./login.vue?vue&type=style&index=0&lang=css& */ 56);
-/* harmony import */ var _D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/runtime/componentNormalizer.js */ 36);
-
-var renderjs
-
-
-
-
-
-/* normalize component */
-
-var component = Object(_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_runtime_componentNormalizer_js__WEBPACK_IMPORTED_MODULE_3__["default"])(
-  _login_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_1__["default"],
-  _login_vue_vue_type_template_id_b237504c___WEBPACK_IMPORTED_MODULE_0__["render"],
-  _login_vue_vue_type_template_id_b237504c___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"],
-  false,
-  null,
-  null,
-  null,
-  false,
-  _login_vue_vue_type_template_id_b237504c___WEBPACK_IMPORTED_MODULE_0__["components"],
-  renderjs
-)
-
-component.options.__file = "pages/login/login.vue"
-/* harmony default export */ __webpack_exports__["default"] = (component.exports);
-
-/***/ }),
-
-/***/ 52:
-/*!***************************************************************************************************************************!*\
-  !*** E:/java-spring-boot/javaEE 2025/farm_system/farm_system_weixin/pages/login/login.vue?vue&type=template&id=b237504c& ***!
-  \***************************************************************************************************************************/
-/*! exports provided: render, staticRenderFns, recyclableRender, components */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_17_0_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_template_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_uni_app_loader_page_meta_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_login_vue_vue_type_template_id_b237504c___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--17-0!./node_modules/@dcloudio/webpack-uni-mp-loader/lib/template.js!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-uni-app-loader/page-meta.js!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib??vue-loader-options!./node_modules/@dcloudio/webpack-uni-mp-loader/lib/style.js!./login.vue?vue&type=template&id=b237504c& */ 53);
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "render", function() { return _D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_17_0_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_template_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_uni_app_loader_page_meta_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_login_vue_vue_type_template_id_b237504c___WEBPACK_IMPORTED_MODULE_0__["render"]; });
-
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return _D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_17_0_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_template_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_uni_app_loader_page_meta_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_login_vue_vue_type_template_id_b237504c___WEBPACK_IMPORTED_MODULE_0__["staticRenderFns"]; });
-
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "recyclableRender", function() { return _D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_17_0_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_template_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_uni_app_loader_page_meta_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_login_vue_vue_type_template_id_b237504c___WEBPACK_IMPORTED_MODULE_0__["recyclableRender"]; });
-
-/* harmony reexport (safe) */ __webpack_require__.d(__webpack_exports__, "components", function() { return _D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_templateLoader_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_17_0_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_template_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_uni_app_loader_page_meta_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_login_vue_vue_type_template_id_b237504c___WEBPACK_IMPORTED_MODULE_0__["components"]; });
-
-
-
-/***/ }),
-
-/***/ 53:
-/*!***************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/templateLoader.js??vue-loader-options!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--17-0!./node_modules/@dcloudio/webpack-uni-mp-loader/lib/template.js!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-uni-app-loader/page-meta.js!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib??vue-loader-options!./node_modules/@dcloudio/webpack-uni-mp-loader/lib/style.js!E:/java-spring-boot/javaEE 2025/farm_system/farm_system_weixin/pages/login/login.vue?vue&type=template&id=b237504c& ***!
-  \***************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
-/*! exports provided: render, staticRenderFns, recyclableRender, components */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "render", function() { return render; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "staticRenderFns", function() { return staticRenderFns; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "recyclableRender", function() { return recyclableRender; });
-/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "components", function() { return components; });
-var components
-try {
-  components = {
-    uniForms: function () {
-      return Promise.all(/*! import() | uni_modules/uni-forms/components/uni-forms/uni-forms */[__webpack_require__.e("common/vendor"), __webpack_require__.e("uni_modules/uni-forms/components/uni-forms/uni-forms")]).then(__webpack_require__.bind(null, /*! @/uni_modules/uni-forms/components/uni-forms/uni-forms.vue */ 137))
-    },
-    uniFormsItem: function () {
-      return Promise.all(/*! import() | uni_modules/uni-forms/components/uni-forms-item/uni-forms-item */[__webpack_require__.e("common/vendor"), __webpack_require__.e("uni_modules/uni-forms/components/uni-forms-item/uni-forms-item")]).then(__webpack_require__.bind(null, /*! @/uni_modules/uni-forms/components/uni-forms-item/uni-forms-item.vue */ 150))
-    },
-    uniEasyinput: function () {
-      return __webpack_require__.e(/*! import() | uni_modules/uni-easyinput/components/uni-easyinput/uni-easyinput */ "uni_modules/uni-easyinput/components/uni-easyinput/uni-easyinput").then(__webpack_require__.bind(null, /*! @/uni_modules/uni-easyinput/components/uni-easyinput/uni-easyinput.vue */ 157))
-    },
-  }
-} catch (e) {
-  if (
-    e.message.indexOf("Cannot find module") !== -1 &&
-    e.message.indexOf(".vue") !== -1
-  ) {
-    console.error(e.message)
-    console.error("1. 排查组件名称拼写是否正确")
-    console.error(
-      "2. 排查组件是否符合 easycom 规范，文档：https://uniapp.dcloud.net.cn/collocation/pages?id=easycom"
-    )
-    console.error(
-      "3. 若组件不符合 easycom 规范，需手动引入，并在 components 中注册该组件"
-    )
-  } else {
-    throw e
-  }
-}
-var render = function () {
-  var _vm = this
-  var _h = _vm.$createElement
-  var _c = _vm._self._c || _h
-}
-var recyclableRender = false
-var staticRenderFns = []
-render._withStripped = true
-
-
-
-/***/ }),
-
-/***/ 54:
-/*!*********************************************************************************************************************!*\
-  !*** E:/java-spring-boot/javaEE 2025/farm_system/farm_system_weixin/pages/login/login.vue?vue&type=script&lang=js& ***!
-  \*********************************************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_babel_loader_lib_index_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_13_1_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_script_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_login_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!./node_modules/babel-loader/lib!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--13-1!./node_modules/@dcloudio/webpack-uni-mp-loader/lib/script.js!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib??vue-loader-options!./node_modules/@dcloudio/webpack-uni-mp-loader/lib/style.js!./login.vue?vue&type=script&lang=js& */ 55);
-/* harmony import */ var _D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_babel_loader_lib_index_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_13_1_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_script_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_login_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_babel_loader_lib_index_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_13_1_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_script_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_login_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__);
-/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_babel_loader_lib_index_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_13_1_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_script_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_login_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_babel_loader_lib_index_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_13_1_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_script_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_login_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
- /* harmony default export */ __webpack_exports__["default"] = (_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_babel_loader_lib_index_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_13_1_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_script_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_login_vue_vue_type_script_lang_js___WEBPACK_IMPORTED_MODULE_0___default.a); 
-
-/***/ }),
-
-/***/ 55:
-/*!****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/babel-loader/lib!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--13-1!./node_modules/@dcloudio/webpack-uni-mp-loader/lib/script.js!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib??vue-loader-options!./node_modules/@dcloudio/webpack-uni-mp-loader/lib/style.js!E:/java-spring-boot/javaEE 2025/farm_system/farm_system_weixin/pages/login/login.vue?vue&type=script&lang=js& ***!
-  \****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-/* WEBPACK VAR INJECTION */(function(uni) {
-
-var _interopRequireDefault = __webpack_require__(/*! @babel/runtime/helpers/interopRequireDefault */ 4);
-Object.defineProperty(exports, "__esModule", {
-  value: true
-});
-exports.default = void 0;
-var _defineProperty2 = _interopRequireDefault(__webpack_require__(/*! @babel/runtime/helpers/defineProperty */ 11));
-function ownKeys(object, enumerableOnly) { var keys = Object.keys(object); if (Object.getOwnPropertySymbols) { var symbols = Object.getOwnPropertySymbols(object); enumerableOnly && (symbols = symbols.filter(function (sym) { return Object.getOwnPropertyDescriptor(object, sym).enumerable; })), keys.push.apply(keys, symbols); } return keys; }
-function _objectSpread(target) { for (var i = 1; i < arguments.length; i++) { var source = null != arguments[i] ? arguments[i] : {}; i % 2 ? ownKeys(Object(source), !0).forEach(function (key) { (0, _defineProperty2.default)(target, key, source[key]); }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function (key) { Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key)); }); } return target; }
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-var _default = {
-  data: function data() {
+const common_vendor = require("../../common/vendor.js");
+const common_assets = require("../../common/assets.js");
+const _sfc_main = {
+  data() {
     return {
       form: {
-        username: '',
-        password: '',
-        role: 'USER' // 参考 Android 端固定角色
+        username: "",
+        password: "",
+        verifyCode: "",
+        role: "USER"
       },
-
-      rules: {
-        username: {
-          rules: [{
-            required: true,
-            errorMessage: '请输入账号'
-          }, {
-            minLength: 1,
-            maxLength: 20,
-            errorMessage: '账号长度在1-20个字符之间'
-          }]
-        },
-        password: {
-          rules: [{
-            required: true,
-            errorMessage: '请输入密码'
-          }, {
-            minLength: 3,
-            errorMessage: '密码长度不能少于3位'
-          }]
-        }
+      loginType: "password",
+      showPassword: false,
+      loading: false,
+      countdown: 0,
+      sentVerifyCode: "",
+      verifyCodeTimer: null,
+      wechatAccount: null,
+      showForgotPassword: false,
+      forgotPasswordForm: {
+        phone: "",
+        verificationCode: "",
+        newPassword: "",
+        confirmPassword: ""
       },
-      baseUrl: 'http://192.168.88.1:9090'
+      forgotPasswordCountdown: 0,
+      showForgotPasswordInput: false,
+      forgotPasswordVerifyCode: "",
+      forgotPasswordTimer: null,
+      showUnlockDialog: false,
+      unlockForm: {
+        reason: "",
+        contact: "",
+        email: ""
+      },
+      disableReason: ""
     };
   },
+  onShow() {
+    try {
+      const wechatAccountStr = common_vendor.index.getStorageSync("wechat_account");
+      if (wechatAccountStr) {
+        const wechatAccount = JSON.parse(wechatAccountStr);
+        this.wechatAccount = wechatAccount;
+        this.handleWechatLoginSuccess(wechatAccount);
+        common_vendor.index.removeStorageSync("wechat_account");
+      }
+    } catch (e) {
+      common_vendor.index.__f__("error", "at pages/login/login.vue:391", "解析微信账户信息失败", e);
+    }
+  },
   methods: {
-    login: function login() {
-      var _this = this;
-      this.$refs.formRef.validate().then(function (res) {
-        // 显示加载中
-        uni.showLoading({
-          title: '登录中...',
-          mask: true
+    // 切换登录方式
+    switchLoginType(type) {
+      this.loginType = type;
+      this.form.password = "";
+      this.form.verifyCode = "";
+      this.form.username = "";
+    },
+    // 切换密码显示
+    togglePassword() {
+      this.showPassword = !this.showPassword;
+    },
+    // 忘记密码
+    forgotPassword() {
+      this.showForgotPassword = true;
+    },
+    // 生成随机验证码
+    generateVerifyCode() {
+      return Math.floor(1e5 + Math.random() * 9e5).toString();
+    },
+    // 获取验证码
+    getVerifyCode() {
+      if (!this.form.username) {
+        common_vendor.index.showToast({
+          title: "请输入手机号码",
+          icon: "none"
         });
-
-        // 使用 uni.request 直接调用 API，参考 Android 端的结构
-        uni.request({
-          url: "".concat(_this.baseUrl, "/login"),
-          method: 'POST',
-          header: {
-            'Content-Type': 'application/json'
-          },
-          data: _this.form,
-          success: function success(res) {
-            uni.hideLoading();
-            console.log('登录响应:', res);
-            if (res.data.code === '200' || res.data.code === 200) {
-              // 登录成功
-              // 参考 Android 端，获取完整的登录返回数据
-              var loginData = res.data.data;
-              if (!loginData) {
-                uni.showToast({
-                  icon: 'none',
-                  title: '登录返回数据异常'
-                });
-                return;
-              }
-
-              // 构建完整的用户对象，参考 Android 端的 LoginAccount 和 User
-              var user = _objectSpread({
-                id: loginData.id || null,
-                username: loginData.username || '',
-                name: loginData.name || '',
-                phone: loginData.phone || '',
-                email: loginData.email || '',
-                sex: loginData.sex || '未知',
-                avatar: loginData.avatar || '',
-                role: loginData.role || 'USER',
-                token: loginData.token || ''
-              }, loginData);
-
-              // 存储用户信息（完整对象）
-              uni.setStorageSync('user', user);
-
-              // 存储token（确保 token 正确存储）
-              if (loginData.token) {
-                uni.setStorageSync('token', loginData.token);
-              } else if (res.data.token) {
-                uni.setStorageSync('token', res.data.token);
-              } else {
-                // 如果没有返回 token，使用用户ID生成一个
-                uni.setStorageSync('token', "user_".concat(user.id));
-              }
-              console.log('存储的完整用户信息:', user);
-              console.log('存储的token:', uni.getStorageSync('token'));
-              uni.showToast({
-                icon: 'success',
-                title: '登录成功',
-                duration: 1500
+        return;
+      }
+      const phoneReg = /^1[3-9]\d{9}$/;
+      if (!phoneReg.test(this.form.username)) {
+        common_vendor.index.showToast({
+          title: "请输入正确的手机号码",
+          icon: "none"
+        });
+        return;
+      }
+      this.sentVerifyCode = this.generateVerifyCode();
+      common_vendor.index.showModal({
+        title: "模拟短信验证码",
+        content: `您的验证码是：${this.sentVerifyCode}，5分钟内有效。`,
+        showCancel: false,
+        success: () => {
+          common_vendor.index.showToast({
+            title: "验证码已发送",
+            icon: "success"
+          });
+        }
+      });
+      if (this.verifyCodeTimer) {
+        clearInterval(this.verifyCodeTimer);
+      }
+      this.countdown = 60;
+      this.verifyCodeTimer = setInterval(() => {
+        this.countdown--;
+        if (this.countdown <= 0) {
+          clearInterval(this.verifyCodeTimer);
+          this.verifyCodeTimer = null;
+          this.sentVerifyCode = "";
+        }
+      }, 1e3);
+      setTimeout(() => {
+        this.sentVerifyCode = "";
+      }, 5 * 60 * 1e3);
+    },
+    // 微信登录（小程序方式 - 使用wx.login）
+    async wechatLogin() {
+      common_vendor.index.showLoading({
+        title: "正在登录...",
+        mask: true
+      });
+      common_vendor.index.login({
+        provider: "weixin",
+        success: async (loginRes) => {
+          if (loginRes.code) {
+            try {
+              const res = await this.$request.post("/user/wechat/login", {
+                code: loginRes.code
               });
-              setTimeout(function () {
-                uni.switchTab({
-                  url: '/pages/index/index'
+              common_vendor.index.hideLoading();
+              if (res && (res.code === "200" || res.code === 200) && res.data) {
+                const account = res.data.account;
+                this.handleWechatLoginSuccess(account);
+              } else {
+                common_vendor.index.showToast({
+                  title: res.msg || "微信登录失败",
+                  icon: "none"
                 });
-              }, 1500);
-            } else {
-              uni.showToast({
-                icon: 'none',
-                title: res.data.msg || '登录失败'
+              }
+            } catch (err) {
+              common_vendor.index.hideLoading();
+              common_vendor.index.showToast({
+                title: "网络错误，请重试",
+                icon: "none"
               });
             }
-          },
-          fail: function fail(err) {
-            uni.hideLoading();
-            console.log('请求错误', err);
-            uni.showToast({
-              icon: 'none',
-              title: '网络错误，请重试'
+          } else {
+            common_vendor.index.hideLoading();
+            common_vendor.index.showToast({
+              title: "获取微信授权码失败",
+              icon: "none"
             });
           }
-        });
-      }).catch(function (err) {
-        console.log('表单验证错误', err);
-        uni.showToast({
-          icon: 'none',
-          title: '请填写完整信息'
-        });
+        },
+        fail: (err) => {
+          common_vendor.index.hideLoading();
+          common_vendor.index.showToast({
+            title: "微信登录失败",
+            icon: "none"
+          });
+        }
       });
+    },
+    // 处理微信登录成功
+    handleWechatLoginSuccess(account) {
+      if (!account) {
+        return;
+      }
+      common_vendor.index.showLoading({
+        title: "登录中...",
+        mask: true
+      });
+      const user = {
+        id: account.id || null,
+        username: account.username || "",
+        name: account.name || "",
+        phone: account.phone || "",
+        email: account.email || "",
+        sex: account.sex || "未知",
+        avatar: account.avatar || "",
+        role: account.role || "USER",
+        token: account.token || "",
+        ...account
+      };
+      common_vendor.index.setStorageSync("user", user);
+      if (account.token) {
+        common_vendor.index.setStorageSync("token", account.token);
+      } else {
+        common_vendor.index.hideLoading();
+        common_vendor.index.showToast({ icon: "error", title: "登录失败：服务器未返回有效凭证", duration: 2e3 });
+        return;
+      }
+      setTimeout(() => {
+        common_vendor.index.hideLoading();
+        common_vendor.index.showToast({
+          icon: "success",
+          title: "微信登录成功",
+          duration: 1500
+        });
+        setTimeout(() => {
+          common_vendor.index.switchTab({
+            url: "/pages/index/index"
+          });
+        }, 1500);
+      }, 500);
+    },
+    // 手机号登录（已合并到主登录方法）
+    phoneLogin() {
+      this.switchLoginType("phone");
+    },
+    // 跳转到注册页面
+    goToRegister() {
+      common_vendor.index.navigateTo({
+        url: "/pages/register/register"
+      });
+    },
+    // 登录
+    async login() {
+      if (!this.form.username) {
+        common_vendor.index.showToast({
+          title: this.loginType === "phone" ? "请输入手机号码" : "请输入账号",
+          icon: "none"
+        });
+        return;
+      }
+      if (this.loginType === "phone") {
+        const phoneReg = /^1[3-9]\d{9}$/;
+        if (!phoneReg.test(this.form.username)) {
+          common_vendor.index.showToast({
+            title: "请输入正确的手机号码",
+            icon: "none"
+          });
+          return;
+        }
+        if (!this.form.verifyCode) {
+          common_vendor.index.showToast({
+            title: "请输入验证码",
+            icon: "none"
+          });
+          return;
+        }
+        if (this.form.verifyCode !== this.sentVerifyCode) {
+          common_vendor.index.showToast({
+            title: "验证码错误",
+            icon: "none"
+          });
+          return;
+        }
+      } else {
+        if (!this.form.password) {
+          common_vendor.index.showToast({
+            title: "请输入密码",
+            icon: "none"
+          });
+          return;
+        }
+      }
+      this.loading = true;
+      common_vendor.index.showLoading({
+        title: "登录中...",
+        mask: true
+      });
+      const loginData = {
+        username: this.form.username,
+        password: this.loginType === "phone" ? "" : this.form.password,
+        role: "USER",
+        loginType: this.loginType
+      };
+      try {
+        const res = await this.$request.post("/login", loginData);
+        common_vendor.index.hideLoading();
+        this.loading = false;
+        if (res.code === "200" || res.code === 200) {
+          const loginData2 = res.data;
+          if (!loginData2) {
+            common_vendor.index.showToast({
+              icon: "none",
+              title: "登录返回数据异常"
+            });
+            return;
+          }
+          const user = {
+            id: loginData2.id || null,
+            username: loginData2.username || "",
+            name: loginData2.name || "",
+            phone: loginData2.phone || "",
+            email: loginData2.email || "",
+            sex: loginData2.sex || "未知",
+            avatar: loginData2.avatar || "",
+            role: loginData2.role || "USER",
+            token: loginData2.token || "",
+            ...loginData2
+          };
+          common_vendor.index.setStorageSync("user", user);
+          if (loginData2.token) {
+            common_vendor.index.setStorageSync("token", loginData2.token);
+          } else if (res.token) {
+            common_vendor.index.setStorageSync("token", res.token);
+          } else {
+            common_vendor.index.showToast({ icon: "error", title: "登录失败：服务器未返回有效凭证", duration: 2e3 });
+            return;
+          }
+          common_vendor.index.showToast({
+            icon: "success",
+            title: "登录成功",
+            duration: 1500
+          });
+          setTimeout(() => {
+            common_vendor.index.switchTab({
+              url: "/pages/index/index"
+            });
+          }, 1500);
+        } else {
+          const errorMsg = res.msg || "登录失败";
+          if (errorMsg.includes("已被禁用") || errorMsg.includes("禁用")) {
+            this.disableReason = errorMsg;
+            common_vendor.index.showToast({
+              icon: "none",
+              title: "账号已被禁用，请申请解封",
+              duration: 2e3
+            });
+          } else {
+            common_vendor.index.showToast({
+              icon: "none",
+              title: errorMsg
+            });
+          }
+        }
+      } catch (err) {
+        common_vendor.index.hideLoading();
+        this.loading = false;
+        common_vendor.index.showToast({
+          icon: "none",
+          title: "网络错误，请重试"
+        });
+      }
+    },
+    // 关闭忘记密码弹出层
+    closeForgotPassword() {
+      this.showForgotPassword = false;
+      this.forgotPasswordForm = {
+        phone: "",
+        verificationCode: "",
+        newPassword: "",
+        confirmPassword: ""
+      };
+      this.forgotPasswordCountdown = 0;
+      this.showForgotPasswordInput = false;
+      this.forgotPasswordVerifyCode = "";
+      if (this.forgotPasswordTimer) {
+        clearInterval(this.forgotPasswordTimer);
+        this.forgotPasswordTimer = null;
+      }
+    },
+    // 切换忘记密码输入框的密码可见性
+    toggleForgotPasswordInput() {
+      this.showForgotPasswordInput = !this.showForgotPasswordInput;
+    },
+    // 发送忘记密码验证码
+    sendForgotPasswordVerifyCode() {
+      if (!this.forgotPasswordForm.phone) {
+        common_vendor.index.showToast({
+          title: "请输入手机号",
+          icon: "none"
+        });
+        return;
+      }
+      const phoneReg = /^1[3-9]\d{9}$/;
+      if (!phoneReg.test(this.forgotPasswordForm.phone)) {
+        common_vendor.index.showToast({
+          title: "请输入正确的手机号码",
+          icon: "none"
+        });
+        return;
+      }
+      this.forgotPasswordVerifyCode = this.generateVerifyCode();
+      common_vendor.index.showModal({
+        title: "模拟短信验证码",
+        content: `您的验证码是：${this.forgotPasswordVerifyCode}，5分钟内有效。`,
+        showCancel: false,
+        success: () => {
+          common_vendor.index.showToast({
+            title: "验证码已发送",
+            icon: "success"
+          });
+        }
+      });
+      if (this.forgotPasswordTimer) {
+        clearInterval(this.forgotPasswordTimer);
+      }
+      this.forgotPasswordCountdown = 60;
+      this.forgotPasswordTimer = setInterval(() => {
+        this.forgotPasswordCountdown--;
+        if (this.forgotPasswordCountdown <= 0) {
+          clearInterval(this.forgotPasswordTimer);
+          this.forgotPasswordTimer = null;
+          this.forgotPasswordVerifyCode = "";
+        }
+      }, 1e3);
+      setTimeout(() => {
+        this.forgotPasswordVerifyCode = "";
+      }, 5 * 60 * 1e3);
+    },
+    async handleForgotPassword() {
+      if (!this.forgotPasswordForm.phone) {
+        common_vendor.index.showToast({
+          title: "请输入手机号",
+          icon: "none"
+        });
+        return;
+      }
+      if (!/^1[3-9]\d{9}$/.test(this.forgotPasswordForm.phone)) {
+        common_vendor.index.showToast({
+          title: "请输入正确的手机号",
+          icon: "none"
+        });
+        return;
+      }
+      if (!this.forgotPasswordForm.verificationCode) {
+        common_vendor.index.showToast({
+          title: "请输入验证码",
+          icon: "none"
+        });
+        return;
+      }
+      if (!this.forgotPasswordForm.newPassword) {
+        common_vendor.index.showToast({
+          title: "请输入新密码",
+          icon: "none"
+        });
+        return;
+      }
+      if (!this.forgotPasswordForm.confirmPassword) {
+        common_vendor.index.showToast({
+          title: "请确认新密码",
+          icon: "none"
+        });
+        return;
+      }
+      if (this.forgotPasswordForm.newPassword !== this.forgotPasswordForm.confirmPassword) {
+        common_vendor.index.showToast({
+          title: "两次输入的密码不一致",
+          icon: "none"
+        });
+        return;
+      }
+      if (this.forgotPasswordForm.verificationCode !== this.forgotPasswordVerifyCode) {
+        common_vendor.index.showToast({
+          title: "验证码错误",
+          icon: "none"
+        });
+        return;
+      }
+      this.loading = true;
+      common_vendor.index.showLoading({
+        title: "正在重置密码...",
+        mask: true
+      });
+      const resetData = {
+        phone: this.forgotPasswordForm.phone,
+        code: this.forgotPasswordForm.verificationCode,
+        newPassword: this.forgotPasswordForm.newPassword
+      };
+      try {
+        const res = await this.$request.post("/user/reset/password", resetData);
+        common_vendor.index.hideLoading();
+        this.loading = false;
+        if (res.code === "200" || res.code === 200) {
+          common_vendor.index.showToast({
+            icon: "success",
+            title: "密码重置成功",
+            duration: 1500
+          });
+          setTimeout(() => {
+            this.closeForgotPassword();
+          }, 1500);
+        } else {
+          common_vendor.index.showToast({
+            icon: "none",
+            title: res.msg || "密码重置失败"
+          });
+        }
+      } catch (err) {
+        common_vendor.index.hideLoading();
+        this.loading = false;
+        common_vendor.index.showToast({
+          title: "密码重置失败，请稍后重试",
+          icon: "none"
+        });
+      }
+    },
+    async submitUnlockRequest() {
+      if (!this.unlockForm.reason || this.unlockForm.reason.trim() === "") {
+        common_vendor.index.showToast({
+          icon: "none",
+          title: "请输入申请理由"
+        });
+        return;
+      }
+      if (this.unlockForm.reason.trim().length < 10) {
+        common_vendor.index.showToast({
+          icon: "none",
+          title: "申请理由至少10个字符"
+        });
+        return;
+      }
+      if (!this.unlockForm.contact || this.unlockForm.contact.trim() === "") {
+        common_vendor.index.showToast({
+          icon: "none",
+          title: "请输入手机号"
+        });
+        return;
+      }
+      if (this.unlockForm.contact.trim().length < 11) {
+        common_vendor.index.showToast({
+          icon: "none",
+          title: "请输入正确的手机号"
+        });
+        return;
+      }
+      if (!this.unlockForm.email || this.unlockForm.email.trim() === "") {
+        common_vendor.index.showToast({
+          icon: "none",
+          title: "请输入邮箱地址"
+        });
+        return;
+      }
+      const emailReg = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailReg.test(this.unlockForm.email.trim())) {
+        common_vendor.index.showToast({
+          icon: "none",
+          title: "请输入正确的邮箱格式"
+        });
+        return;
+      }
+      common_vendor.index.showLoading({
+        title: "提交中...",
+        mask: true
+      });
+      const unlockData = {
+        username: this.form.username,
+        roleType: "USER",
+        appealReason: this.unlockForm.reason.trim(),
+        contactPhone: this.unlockForm.contact.trim(),
+        contactEmail: this.unlockForm.email.trim()
+      };
+      try {
+        const res = await this.$request.post("/appeal/submit", unlockData);
+        common_vendor.index.hideLoading();
+        if (res.code === "200" || res.code === 200) {
+          common_vendor.index.showModal({
+            title: "申请已提交",
+            content: "您的解封申请已成功提交，管理员将在24小时内处理，请耐心等待。",
+            showCancel: false,
+            confirmText: "我知道了",
+            success: () => {
+              this.showUnlockDialog = false;
+              this.unlockForm = {
+                reason: "",
+                contact: "",
+                email: ""
+              };
+            }
+          });
+        } else {
+          common_vendor.index.showToast({
+            icon: "none",
+            title: res.msg || "提交失败"
+          });
+        }
+      } catch (err) {
+        common_vendor.index.hideLoading();
+        common_vendor.index.showToast({
+          icon: "none",
+          title: "网络错误，请重试"
+        });
+      }
+    },
+    closeUnlockDialog() {
+      this.showUnlockDialog = false;
+      this.unlockForm = {
+        reason: "",
+        contact: "",
+        email: ""
+      };
+    },
+    showAppealOptions() {
+      if (!this.form.username || this.form.username.trim() === "") {
+        common_vendor.index.showModal({
+          title: "申请解封",
+          content: "请先输入您的账号（用户名/手机号），然后点击登录，系统会自动显示解封入口。",
+          showCancel: false,
+          confirmText: "我知道了"
+        });
+        return;
+      }
+      this.disableReason = "账号可能已被禁用，如需解封请填写以下信息";
+      this.showUnlockDialog = true;
     }
   }
 };
-exports.default = _default;
-/* WEBPACK VAR INJECTION */}.call(this, __webpack_require__(/*! ./node_modules/@dcloudio/uni-mp-weixin/dist/index.js */ 2)["default"]))
-
-/***/ }),
-
-/***/ 56:
-/*!*****************************************************************************************************************************!*\
-  !*** E:/java-spring-boot/javaEE 2025/farm_system/farm_system_weixin/pages/login/login.vue?vue&type=style&index=0&lang=css& ***!
-  \*****************************************************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, __webpack_exports__, __webpack_require__) {
-
-"use strict";
-__webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_6_oneOf_1_0_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_6_oneOf_1_1_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_6_oneOf_1_2_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_6_oneOf_1_3_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_login_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! -!./node_modules/mini-css-extract-plugin/dist/loader.js??ref--6-oneOf-1-0!./node_modules/css-loader/dist/cjs.js??ref--6-oneOf-1-1!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--6-oneOf-1-2!./node_modules/postcss-loader/src??ref--6-oneOf-1-3!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib??vue-loader-options!./node_modules/@dcloudio/webpack-uni-mp-loader/lib/style.js!./login.vue?vue&type=style&index=0&lang=css& */ 57);
-/* harmony import */ var _D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_6_oneOf_1_0_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_6_oneOf_1_1_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_6_oneOf_1_2_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_6_oneOf_1_3_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_login_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_6_oneOf_1_0_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_6_oneOf_1_1_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_6_oneOf_1_2_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_6_oneOf_1_3_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_login_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__);
-/* harmony reexport (unknown) */ for(var __WEBPACK_IMPORT_KEY__ in _D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_6_oneOf_1_0_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_6_oneOf_1_1_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_6_oneOf_1_2_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_6_oneOf_1_3_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_login_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__) if(["default"].indexOf(__WEBPACK_IMPORT_KEY__) < 0) (function(key) { __webpack_require__.d(__webpack_exports__, key, function() { return _D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_6_oneOf_1_0_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_6_oneOf_1_1_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_6_oneOf_1_2_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_6_oneOf_1_3_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_login_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0__[key]; }) }(__WEBPACK_IMPORT_KEY__));
- /* harmony default export */ __webpack_exports__["default"] = (_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_mini_css_extract_plugin_dist_loader_js_ref_6_oneOf_1_0_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_css_loader_dist_cjs_js_ref_6_oneOf_1_1_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_loaders_stylePostLoader_js_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_webpack_preprocess_loader_index_js_ref_6_oneOf_1_2_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_postcss_loader_src_index_js_ref_6_oneOf_1_3_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_vue_cli_plugin_uni_packages_vue_loader_lib_index_js_vue_loader_options_D_HBuilderX_HBuilderX_plugins_uniapp_cli_node_modules_dcloudio_webpack_uni_mp_loader_lib_style_js_login_vue_vue_type_style_index_0_lang_css___WEBPACK_IMPORTED_MODULE_0___default.a); 
-
-/***/ }),
-
-/***/ 57:
-/*!*********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************!*\
-  !*** ./node_modules/mini-css-extract-plugin/dist/loader.js??ref--6-oneOf-1-0!./node_modules/css-loader/dist/cjs.js??ref--6-oneOf-1-1!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib/loaders/stylePostLoader.js!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/webpack-preprocess-loader??ref--6-oneOf-1-2!./node_modules/postcss-loader/src??ref--6-oneOf-1-3!./node_modules/@dcloudio/vue-cli-plugin-uni/packages/vue-loader/lib??vue-loader-options!./node_modules/@dcloudio/webpack-uni-mp-loader/lib/style.js!E:/java-spring-boot/javaEE 2025/farm_system/farm_system_weixin/pages/login/login.vue?vue&type=style&index=0&lang=css& ***!
-  \*********************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************/
-/*! no static exports found */
-/***/ (function(module, exports, __webpack_require__) {
-
-// extracted by mini-css-extract-plugin
-    if(false) { var cssReload; }
-  
-
-/***/ })
-
-},[[50,"common/runtime","common/vendor"]]]);
+if (!Array) {
+  const _easycom_uni_icons2 = common_vendor.resolveComponent("uni-icons");
+  _easycom_uni_icons2();
+}
+const _easycom_uni_icons = () => "../../uni_modules/uni-icons/components/uni-icons/uni-icons.js";
+if (!Math) {
+  _easycom_uni_icons();
+}
+function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
+  return common_vendor.e({
+    a: common_assets._imports_0$1,
+    b: $data.disableReason
+  }, $data.disableReason ? {
+    c: common_vendor.t($data.disableReason),
+    d: common_vendor.o(($event) => $data.showUnlockDialog = true, "47")
+  } : {}, {
+    e: common_vendor.t($data.disableReason ? "商家登录" : "欢迎回来"),
+    f: common_vendor.t($data.disableReason ? "欢迎回到商户平台" : "开启您的新鲜农产品探索之旅"),
+    g: $data.loginType === "password" ? 1 : "",
+    h: common_vendor.o(($event) => $options.switchLoginType("password"), "84"),
+    i: $data.loginType === "phone" ? 1 : "",
+    j: common_vendor.o(($event) => $options.switchLoginType("phone"), "cc"),
+    k: common_vendor.t($data.loginType === "phone" ? "手机号码" : "账号/手机号/邮箱"),
+    l: common_vendor.p({
+      type: $data.loginType === "phone" ? "phone-filled" : "person",
+      size: "20",
+      color: "#707973"
+    }),
+    m: $data.loginType === "phone" ? "number" : "text",
+    n: $data.loginType === "phone" ? 11 : -1,
+    o: $data.loginType === "phone" ? "请输入手机号码" : "请输入您的账号、手机号或邮箱",
+    p: $data.form.username,
+    q: common_vendor.o(($event) => $data.form.username = $event.detail.value, "f9"),
+    r: $data.loginType === "password"
+  }, $data.loginType === "password" ? {
+    s: common_vendor.o((...args) => $options.forgotPassword && $options.forgotPassword(...args), "df"),
+    t: common_vendor.p({
+      type: "locked",
+      size: "20",
+      color: "#707973"
+    }),
+    v: !$data.showPassword,
+    w: $data.form.password,
+    x: common_vendor.o(($event) => $data.form.password = $event.detail.value, "1a"),
+    y: common_vendor.o($options.togglePassword, "0e"),
+    z: common_vendor.p({
+      type: $data.showPassword ? "eye" : "eye-slash",
+      size: "20",
+      color: "#707973"
+    })
+  } : {}, {
+    A: $data.loginType === "phone"
+  }, $data.loginType === "phone" ? {
+    B: common_vendor.p({
+      type: "checkbox-filled",
+      size: "18",
+      color: "#707973"
+    }),
+    C: $data.form.verifyCode,
+    D: common_vendor.o(($event) => $data.form.verifyCode = $event.detail.value, "94"),
+    E: common_vendor.t($data.countdown > 0 ? `${$data.countdown}s` : "获取验证码"),
+    F: $data.countdown > 0 || !$data.form.username,
+    G: common_vendor.o((...args) => $options.getVerifyCode && $options.getVerifyCode(...args), "c8")
+  } : {}, {
+    H: common_vendor.t($data.loginType === "phone" ? "验证码登录" : "立即登录"),
+    I: common_vendor.o((...args) => $options.login && $options.login(...args), "7b"),
+    J: $data.loading,
+    K: common_vendor.p({
+      type: "chat",
+      size: "24",
+      color: "#07c160"
+    }),
+    L: common_vendor.o((...args) => $options.wechatLogin && $options.wechatLogin(...args), "df"),
+    M: common_vendor.p({
+      type: "phone-filled",
+      size: "24",
+      color: "#707973"
+    }),
+    N: common_vendor.o((...args) => $options.phoneLogin && $options.phoneLogin(...args), "df"),
+    O: common_vendor.o((...args) => $options.goToRegister && $options.goToRegister(...args), "bf"),
+    P: common_vendor.p({
+      type: "right",
+      size: "16",
+      color: "#dc2626"
+    }),
+    Q: common_vendor.o((...args) => $options.showAppealOptions && $options.showAppealOptions(...args), "6c"),
+    R: $data.showForgotPassword
+  }, $data.showForgotPassword ? {
+    S: common_vendor.o((...args) => $options.closeForgotPassword && $options.closeForgotPassword(...args), "d4"),
+    T: common_vendor.p({
+      type: "phone-filled",
+      size: "20",
+      color: "#707973"
+    }),
+    U: $data.forgotPasswordForm.phone,
+    V: common_vendor.o(($event) => $data.forgotPasswordForm.phone = $event.detail.value, "9d"),
+    W: common_vendor.p({
+      type: "checkbox-filled",
+      size: "18",
+      color: "#707973"
+    }),
+    X: $data.forgotPasswordForm.verificationCode,
+    Y: common_vendor.o(($event) => $data.forgotPasswordForm.verificationCode = $event.detail.value, "17"),
+    Z: common_vendor.t($data.forgotPasswordCountdown > 0 ? `${$data.forgotPasswordCountdown}s` : "获取验证码"),
+    aa: $data.forgotPasswordCountdown > 0 || !$data.forgotPasswordForm.phone,
+    ab: common_vendor.o((...args) => $options.sendForgotPasswordVerifyCode && $options.sendForgotPasswordVerifyCode(...args), "24"),
+    ac: common_vendor.p({
+      type: "locked",
+      size: "20",
+      color: "#707973"
+    }),
+    ad: !$data.showForgotPasswordInput,
+    ae: $data.forgotPasswordForm.newPassword,
+    af: common_vendor.o(($event) => $data.forgotPasswordForm.newPassword = $event.detail.value, "06"),
+    ag: common_vendor.o($options.toggleForgotPasswordInput, "6d"),
+    ah: common_vendor.p({
+      type: $data.showForgotPasswordInput ? "eye" : "eye-slash",
+      size: "20",
+      color: "#707973"
+    }),
+    ai: common_vendor.p({
+      type: "locked",
+      size: "20",
+      color: "#707973"
+    }),
+    aj: $data.forgotPasswordForm.confirmPassword,
+    ak: common_vendor.o(($event) => $data.forgotPasswordForm.confirmPassword = $event.detail.value, "af"),
+    al: common_vendor.o((...args) => $options.handleForgotPassword && $options.handleForgotPassword(...args), "75"),
+    am: $data.loading,
+    an: common_vendor.o(() => {
+    }, "2f"),
+    ao: common_vendor.o((...args) => $options.closeForgotPassword && $options.closeForgotPassword(...args), "40")
+  } : {}, {
+    ap: $data.showUnlockDialog
+  }, $data.showUnlockDialog ? {
+    aq: common_vendor.o((...args) => $options.closeUnlockDialog && $options.closeUnlockDialog(...args), "6d"),
+    ar: common_vendor.t($data.disableReason),
+    as: $data.unlockForm.reason,
+    at: common_vendor.o(($event) => $data.unlockForm.reason = $event.detail.value, "e6"),
+    av: common_vendor.t($data.unlockForm.reason.length),
+    aw: $data.unlockForm.contact,
+    ax: common_vendor.o(($event) => $data.unlockForm.contact = $event.detail.value, "8f"),
+    ay: $data.unlockForm.email,
+    az: common_vendor.o(($event) => $data.unlockForm.email = $event.detail.value, "0c"),
+    aA: common_vendor.o((...args) => $options.closeUnlockDialog && $options.closeUnlockDialog(...args), "82"),
+    aB: common_vendor.o((...args) => $options.submitUnlockRequest && $options.submitUnlockRequest(...args), "0d"),
+    aC: common_vendor.o(() => {
+    }, "56"),
+    aD: common_vendor.o((...args) => $options.closeUnlockDialog && $options.closeUnlockDialog(...args), "fc")
+  } : {});
+}
+const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render]]);
+wx.createPage(MiniProgramPage);
 //# sourceMappingURL=../../../.sourcemap/mp-weixin/pages/login/login.js.map

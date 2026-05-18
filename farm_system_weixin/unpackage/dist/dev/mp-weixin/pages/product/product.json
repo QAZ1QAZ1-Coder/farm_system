@@ -1,7 +1,7 @@
 {
-  "navigationBarTitleText": "商品列表",
+  "navigationBarTitleText": "商品",
   "enablePullDownRefresh": true,
   "usingComponents": {
-    "uni-icons": "/uni_modules/uni-icons/components/uni-icons/uni-icons"
+    "uni-icons": "../../uni_modules/uni-icons/components/uni-icons/uni-icons"
   }
 }

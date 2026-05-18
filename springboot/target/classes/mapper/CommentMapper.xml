@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE mapper
-        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.mapper.CommentMapper">
-
     <resultMap id="CommentResultMap" type="com.example.entity.Comment">
         <id property="id" column="id"/>
         <result property="userId" column="user_id"/>
         <result property="goodsId" column="goods_id"/>
         <result property="orderId" column="order_id"/>
+        <result property="merchantId" column="merchant_id"/>
         <result property="parentId" column="parent_id"/>
         <result property="content" column="content"/>
         <result property="rating" column="rating"/>
@@ -19,13 +17,21 @@
         <result property="adminReplyTime" column="admin_reply_time"/>
         <result property="createTime" column="create_time"/>
         <result property="updateTime" column="update_time"/>
+        <result property="likeCount" column="like_count"/>
+        <result property="commentCount" column="comment_count"/>
+        <result property="viewCount" column="view_count"/>
+        <result property="merchantReply" column="merchant_reply"/>
+        <result property="merchantReplyTime" column="merchant_reply_time"/>
+        <result property="merchantReplyUser" column="merchant_reply_user"/>
         <result property="userName" column="user_name"/>
         <result property="userAvatar" column="user_avatar"/>
         <result property="goodsName" column="goods_name"/>
         <result property="goodsImg" column="goods_img"/>
         <result property="orderNo" column="order_no"/>
+        <result property="price" column="price"/>
+        <result property="num" column="num"/>
+        <result property="date" column="date"/>
     </resultMap>
-
     <resultMap id="CommentAppendResultMap" type="com.example.entity.CommentAppend">
         <id property="id" column="id"/>
         <result property="commentId" column="comment_id"/>
@@ -36,93 +42,45 @@
         <result property="userName" column="user_name"/>
         <result property="userAvatar" column="user_avatar"/>
     </resultMap>
-
     <insert id="insert" parameterType="com.example.entity.Comment" useGeneratedKeys="true" keyProperty="id">
-        insert into comment(user_id, goods_id, order_id, parent_id, content, rating, images, is_anonymous, status)
-        values (#{userId}, #{goodsId}, #{orderId}, #{parentId}, #{content}, #{rating}, #{images}, #{isAnonymous}, 'normal')
+        insert into comment(user_id, goods_id, order_id, parent_id, content, rating, images, is_anonymous, status) values (#{userId}, #{goodsId}, #{orderId}, #{parentId}, #{content}, #{rating}, #{images}, #{isAnonymous}, 'normal')
     </insert>
-
     <update id="updateById" parameterType="com.example.entity.Comment">
-        update comment set
-        content = #{content},
-        rating = #{rating},
-        images = #{images},
-        is_anonymous = #{isAnonymous}
-        where id = #{id}
+        update comment set content = #{content}, rating = #{rating}, images = #{images}, is_anonymous = #{isAnonymous} where id = #{id}
     </update>
-
     <select id="selectAll" resultMap="CommentResultMap">
-        select c.*, u.name as user_name, u.avatar as user_avatar, g.name as goods_name, g.img as goods_img, o.order_no
-        from comment c
-        left join user u on c.user_id = u.id
-        left join goods g on c.goods_id = g.id
-        left join orders o on c.order_id = o.id
+        select c.*, u.name as user_name, u.avatar as user_avatar, g.name as goods_name, g.img as goods_img, o.order_no from comment c left join user u on c.user_id = u.id left join goods g on c.goods_id = g.id left join orders o on c.order_id = o.id
         <where>
-            <if test="userId != null">
-                and c.user_id = #{userId}
+            <if test="merchantId != null">
+                and (
+                    c.merchant_id = #{merchantId}
+                    or (c.merchant_id is null and g.merchant_id = #{merchantId})
+                    or (c.merchant_id is null and o.merchant_id = #{merchantId})
+                )
             </if>
-            <if test="goodsId != null">
-                and c.goods_id = #{goodsId}
-            </if>
-            <if test="orderId != null">
-                and c.order_id = #{orderId}
-            </if>
-            <if test="status != null and status != ''">
-                and c.status = #{status}
-            </if>
-            <if test="goodsName != null and goodsName != ''">
-                and g.name like concat('%', #{goodsName}, '%')
-            </if>
-            <if test="userName != null and userName != ''">
-                and u.name like concat('%', #{userName}, '%')
-            </if>
-            <if test="rating != null">
-                and c.rating = #{rating}
-            </if>
+            <if test="goodsId != null"> and c.goods_id = #{goodsId}</if>
+            <if test="userId != null"> and c.user_id = #{userId}</if>
+            <if test="goodsName != null and goodsName != ''"> and g.name like concat('%', #{goodsName}, '%')</if>
+            <if test="userName != null and userName != ''"> and (u.name like concat('%', #{userName}, '%') or u.username like concat('%', #{userName}, '%'))</if>
+            <if test="rating != null"> and c.rating = #{rating}</if>
+            and c.parent_id is null
+            and c.status = 'normal'
         </where>
         order by c.create_time desc
     </select>
-
     <select id="selectByGoodsId" resultMap="CommentResultMap">
-        select c.*, u.name as user_name, u.avatar as user_avatar
-        from comment c
-        left join user u on c.user_id = u.id
-        where c.goods_id = #{goodsId} and c.status = 'normal' and c.parent_id is null
-        order by c.create_time desc
+        select c.*, u.name as user_name, u.avatar as user_avatar from comment c left join user u on c.user_id = u.id where c.goods_id = #{goodsId} and c.status = 'normal' and c.parent_id is null order by c.create_time desc
     </select>
-
     <select id="selectByUserId" resultMap="CommentResultMap">
-        select c.*, g.name as goods_name, g.img as goods_img, o.order_no
-        from comment c
-        left join goods g on c.goods_id = g.id
-        left join orders o on c.order_id = o.id
-        where c.user_id = #{userId}
-        order by c.create_time desc
+        select c.*, u.name as user_name, u.avatar as user_avatar, g.name as goods_name, g.img as goods_img, g.price, o.order_no, date_format(c.create_time, '%Y-%m-%d') as date from comment c left join user u on c.user_id = u.id left join goods g on c.goods_id = g.id left join orders o on c.order_id = o.id where c.user_id = #{userId} and c.status = 'normal' order by c.create_time desc
     </select>
-
     <select id="selectCanComment" resultMap="CommentResultMap">
-        select o.id as order_id, o.order_no, oi.goods_id, g.name as goods_name, g.img as goods_img
-        from orders o
-        left join order_item oi on o.id = oi.order_id
-        left join goods g on oi.goods_id = g.id
-        where o.user_id = #{userId} and o.status = '已完成'
-        and not exists (
-            select 1 from comment c where c.order_id = o.id and c.goods_id = oi.goods_id and c.status = 'normal'
-        )
-        order by o.create_time desc
+        select o.id as order_id, o.order_no, o.id as id, o.goods_id, g.name as goods_name, g.img as goods_img, g.price, o.num, o.time as date, o.status as status from orders o left join goods g on o.goods_id = g.id where o.user_id = #{userId} and o.status = '已完成' and o.time > DATE_SUB(NOW(), INTERVAL 7 DAY) and not exists (select 1 from comment c where c.order_id = o.id and c.goods_id = o.goods_id and c.status = 'normal') order by o.time desc
     </select>
-
     <insert id="insertAppend" parameterType="com.example.entity.CommentAppend" useGeneratedKeys="true" keyProperty="id">
-        insert into comment_append(comment_id, user_id, content, images)
-        values (#{commentId}, #{userId}, #{content}, #{images})
+        insert into comment_append(comment_id, user_id, content, images) values (#{commentId}, #{userId}, #{content}, #{images})
     </insert>
-
     <select id="selectAppendByCommentId" resultMap="CommentAppendResultMap">
-        select ca.*, u.name as user_name, u.avatar as user_avatar
-        from comment_append ca
-        left join user u on ca.user_id = u.id
-        where ca.comment_id = #{commentId}
-        order by ca.create_time asc
+        select ca.*, u.name as user_name, u.avatar as user_avatar from comment_append ca left join user u on ca.user_id = u.id where ca.comment_id = #{commentId} order by ca.create_time asc
     </select>
-
 </mapper>

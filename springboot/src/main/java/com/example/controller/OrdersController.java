@@ -1,182 +1,287 @@
 package com.example.controller;
 
 import com.example.common.Result;
+import com.example.entity.Merchant;
 import com.example.entity.Orders;
+import com.example.service.MerchantService;
 import com.example.service.OrdersService;
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/**
- * 系统公告前端操作接口
- **/
 @RestController
 @RequestMapping("/orders")
 public class OrdersController {
     @Resource
     private OrdersService ordersService;
 
-    /**
-     * 新增
-     */
+    @Resource
+    private MerchantService merchantService;
 
-    // 第二步：接收前端请求，参数绑定
     @PostMapping("/add")
-    public Result add(@RequestBody Orders orders) {
-        // 1. 接收前端传来的JSON数据 调用业务层处理
+    public Result add(@RequestBody Orders orders, HttpServletRequest request) {
+        Integer userId = (Integer) request.getAttribute("userId");
+        if (userId == null) {
+            return Result.error("请先登录");
+        }
+        // 校验商家状态
+        if (orders.getMerchantId() != null) {
+            Merchant merchant = merchantService.getMerchantById(orders.getMerchantId());
+            if (merchant == null || "DISABLED".equals(merchant.getStatus())) {
+                return Result.error("403", "该店铺已被平台暂停营业，无法下单");
+            }
+        }
+        orders.setUserId(userId);
         ordersService.add(orders);
         return Result.success();
     }
 
     @PostMapping("/addFromCart")
-    public Result addFromCart(@RequestBody Orders orders) {
+    public Result addFromCart(@RequestBody Orders orders, HttpServletRequest request) {
+        Integer userId = (Integer) request.getAttribute("userId");
+        if (userId == null) {
+            return Result.error("请先登录");
+        }
+        // 校验商家状态
+        if (orders.getMerchantId() != null) {
+            Merchant merchant = merchantService.getMerchantById(orders.getMerchantId());
+            if (merchant == null || "DISABLED".equals(merchant.getStatus())) {
+                return Result.error("403", "该店铺已被平台暂停营业，无法下单");
+            }
+        }
+        orders.setUserId(userId);
         ordersService.addFromCart(orders);
         return Result.success();
     }
 
     @PostMapping("/addFromDirect")
-    public Result addFromDirect(@RequestBody Orders orders) {
+    public Result addFromDirect(@RequestBody Orders orders, HttpServletRequest request) {
+        Integer userId = (Integer) request.getAttribute("userId");
+        if (userId == null) {
+            return Result.error("请先登录");
+        }
+        // 校验商家状态
+        if (orders.getMerchantId() != null) {
+            Merchant merchant = merchantService.getMerchantById(orders.getMerchantId());
+            if (merchant == null || "DISABLED".equals(merchant.getStatus())) {
+                return Result.error("403", "该店铺已被平台暂停营业，无法下单");
+            }
+        }
+        orders.setUserId(userId);
         Integer orderId = ordersService.addFromDirect(orders);
         return Result.success(orderId);
     }
 
-    /**
-     * 删除
-     */
     @DeleteMapping("/delete/{id}")
-    public Result deleteById(@PathVariable Integer id) {
-        ordersService.deleteById(id);
+    public Result deleteById(@PathVariable Integer id, HttpServletRequest request) {
+        Integer userId = (Integer) request.getAttribute("userId");
+        String role = (String) request.getAttribute("role");
+        ordersService.userDeleteById(id, userId, role);
         return Result.success();
     }
 
-    /**
-     * 修改
-     */
-    // 第三步：接收前端请求，参数绑定
     @PutMapping("/update")
-    public Result updateById(@RequestBody Orders orders) {
+    public Result updateById(@RequestBody Orders orders, HttpServletRequest request) {
+        Integer userId = (Integer) request.getAttribute("userId");
+        String role = (String) request.getAttribute("role");
+        
+        if (userId == null) {
+            return Result.error("请先登录");
+        }
+        
+        Orders existOrder = ordersService.selectById(orders.getId());
+        if (existOrder == null) {
+            return Result.error("订单不存在");
+        }
+        
+        if (!existOrder.getUserId().equals(userId) && !"ADMIN".equalsIgnoreCase(role)) {
+            return Result.error("无权修改他人订单");
+        }
+        
         ordersService.updateById(orders);
-        return Result.success();// 返回成功响应
+        return Result.success();
     }
 
-    /**
-     * 根据id查询
-     */
     @GetMapping("/selectById/{id}")
-    public Result selectById(@PathVariable Integer id) {
+    public Result selectById(@PathVariable Integer id, HttpServletRequest request) {
+        Integer userId = (Integer) request.getAttribute("userId");
+        String role = (String) request.getAttribute("role");
+        
+        if (userId == null) {
+            return Result.error("请先登录");
+        }
+        
         Orders orders = ordersService.selectById(id);
+        if (orders == null) {
+            return Result.error("订单不存在");
+        }
+        
+        if (!orders.getUserId().equals(userId) && !"ADMIN".equalsIgnoreCase(role)) {
+            return Result.error("无权查看他人订单");
+        }
+        
         return Result.success(orders);
     }
 
-    /**
-     * 查询所有
-     */
     @GetMapping("/selectAll")
-    public Result selectAll(Orders orders) {
+    public Result selectAll(Orders orders, HttpServletRequest request) {
+        String role = (String) request.getAttribute("role");
+        if (!"admin".equals(role) && !"ADMIN".equals(role)) {
+            Integer userId = (Integer) request.getAttribute("userId");
+            if (userId != null) {
+                orders.setUserId(userId);
+            }
+            orders.setUserDeleted(0);
+        }
         List<Orders> list = ordersService.selectAll(orders);
         return Result.success(list);
     }
 
-    /**
-     * 分页查询
-     */
     @GetMapping("/selectPage")
     public Result selectPage(Orders orders,
             @RequestParam(defaultValue = "1") Integer pageNum,
-            @RequestParam(defaultValue = "10") Integer pageSize) {
+            @RequestParam(defaultValue = "10") Integer pageSize,
+            HttpServletRequest request) {
+        String role = (String) request.getAttribute("role");
+        if (!"admin".equals(role) && !"ADMIN".equals(role)) {
+            Integer userId = (Integer) request.getAttribute("userId");
+            if (userId != null) {
+                orders.setUserId(userId);
+            }
+            orders.setUserDeleted(0);
+        }
         PageInfo<Orders> page = ordersService.selectPage(orders, pageNum, pageSize);
         return Result.success(page);
     }
 
-    /**
-     * 支付成功
-     */
     @PostMapping("/paySuccess/{id}")
-    public Result paySuccess(@PathVariable Integer id) {
-        ordersService.paySuccess(id);
+    public Result paySuccess(@PathVariable Integer id, HttpServletRequest request) {
+        Integer userId = (Integer) request.getAttribute("userId");
+        ordersService.paySuccess(id, userId);
         return Result.success();
     }
 
-    /**
-     * 支付订单
-     */
     @PostMapping("/pay")
-    public Result pay(@RequestBody Orders orders) {
-        ordersService.pay(orders);
+    public Result pay(@RequestBody Orders orders, HttpServletRequest request) {
+        Integer userId = (Integer) request.getAttribute("userId");
+        if (userId == null) {
+            return Result.error("请先登录");
+        }
+        ordersService.pay(orders, userId);
         return Result.success();
     }
 
-    /**
-     * 取消订单
-     */
     @PutMapping("/cancel/{id}")
-    public Result cancelOrder(@PathVariable Integer id) {
-        ordersService.cancelOrder(id);
+    public Result cancelOrder(@PathVariable Integer id, HttpServletRequest request) {
+        Integer userId = (Integer) request.getAttribute("userId");
+        ordersService.cancelOrder(id, userId);
         return Result.success();
     }
 
-    /**
-     * 处理超时订单（定时任务调用）
-     */
     @PostMapping("/processExpired")
     public Result processExpiredOrders() {
         ordersService.processExpiredOrders();
         return Result.success();
     }
 
-    /**
-     * 申请退款
-     */
     @PostMapping("/applyRefund")
-    public Result applyRefund(@RequestBody Orders orders) {
+    public Result applyRefund(@RequestBody Orders orders, HttpServletRequest request) {
+        Integer userId = (Integer) request.getAttribute("userId");
+        if (userId == null) {
+            return Result.error("请先登录");
+        }
+        orders.setUserId(userId);
         ordersService.applyRefund(orders);
         return Result.success();
     }
 
-    /**
-     * 取消退款申请
-     */
     @PutMapping("/cancelRefund/{id}")
-    public Result cancelRefund(@PathVariable Integer id) {
-        ordersService.cancelRefund(id);
+    public Result cancelRefund(@PathVariable Integer id, HttpServletRequest request) {
+        Integer userId = (Integer) request.getAttribute("userId");
+        ordersService.cancelRefund(id, userId);
         return Result.success();
     }
 
-    /**
-     * 管理员审核退款
-     */
     @PutMapping("/auditRefund")
-    public Result auditRefund(@RequestBody Orders orders) {
-        ordersService.auditRefund(orders);
+    public Result auditRefund(@RequestBody Orders orders, HttpServletRequest request) {
+        String role = (String) request.getAttribute("role");
+        Integer userId = (Integer) request.getAttribute("userId");
+
+        if (userId == null) {
+            return Result.error("请先登录");
+        }
+
+        boolean isAdmin = "ADMIN".equals(role) || "admin".equals(role);
+        boolean isMerchant = "MERCHANT".equals(role) || "merchant".equals(role);
+
+        if (!isAdmin && !isMerchant) {
+            return Result.error("无权操作，仅管理员或商家可审核退款申请");
+        }
+
+        ordersService.auditRefund(orders, userId, isAdmin);
         return Result.success();
     }
 
-    /**
-     * 确认收货
-     */
+
     @PutMapping("/confirmReceipt/{id}")
-    public Result confirmReceipt(@PathVariable Integer id) {
-        ordersService.confirmReceipt(id);
+    public Result confirmReceipt(@PathVariable Integer id, HttpServletRequest request) {
+        Integer userId = (Integer) request.getAttribute("userId");
+        ordersService.confirmReceipt(id, userId);
         return Result.success();
     }
 
-    /**
-     * 发货
-     */
     @PutMapping("/deliver/{id}")
-    public Result deliver(@PathVariable Integer id) {
-        ordersService.deliver(id);
+    public Result deliver(@PathVariable Integer id, HttpServletRequest request) {
+        String role = (String) request.getAttribute("role");
+        Integer userId = (Integer) request.getAttribute("userId");
+        ordersService.deliver(id, userId, role);
         return Result.success();
     }
 
-    /**
-     * 查询待审核退款订单
-     */
-    @GetMapping("/refundOrders")
-    public Result selectRefundOrders() {
-        List<Orders> list = ordersService.selectRefundOrders();
+    @GetMapping("/selectRefundOrders")
+    public Result selectRefundOrders(@RequestParam Integer userId, HttpServletRequest request) {
+        Integer currentUserId = (Integer) request.getAttribute("userId");
+        String role = (String) request.getAttribute("role");
+        if (!"admin".equals(role) && !"ADMIN".equals(role) && !userId.equals(currentUserId)) {
+            return Result.error("无权查看他人订单");
+        }
+        List<Orders> list = ordersService.selectRefundOrdersByUserId(userId);
         return Result.success(list);
+    }
+
+    @GetMapping("/selectByOrderNo/{orderNo}")
+    public Result selectByOrderNo(@PathVariable String orderNo) {
+        List<Orders> list = ordersService.selectByOrderNo(orderNo);
+        return Result.success(list);
+    }
+
+    @GetMapping("/statistics/{userId}")
+    public Result getOrderStatistics(@PathVariable Integer userId, HttpServletRequest request) {
+        Integer currentUserId = (Integer) request.getAttribute("userId");
+        String role = (String) request.getAttribute("role");
+        if (!"admin".equals(role) && !"ADMIN".equals(role) && !userId.equals(currentUserId)) {
+            return Result.error("无权查看他人统计");
+        }
+        java.util.Map<String, Integer> stats = ordersService.getOrderStatistics(userId);
+        return Result.success(stats);
+    }
+
+    @PutMapping("/updateAddress")
+    public Result updateAddress(@RequestBody Orders orders, HttpServletRequest request) {
+        Integer userId = (Integer) request.getAttribute("userId");
+        if (userId == null) {
+            return Result.error("请先登录");
+        }
+        ordersService.updateAddress(orders, userId);
+        return Result.success();
+    }
+
+    @PostMapping("/fixMerchantIds")
+    public Result fixMissingMerchantIds() {
+        ordersService.fixMissingMerchantIds();
+        return Result.success("订单merchantId修复完成");
     }
 }

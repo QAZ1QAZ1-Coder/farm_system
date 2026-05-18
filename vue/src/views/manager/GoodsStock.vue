@@ -18,8 +18,13 @@
       <el-table :data="data.tableData" stripe>
         <el-table-column label="农产品名称" prop="goodsName"></el-table-column>
         <el-table-column label="进货数量" prop="num"></el-table-column>
+        <el-table-column label="单价" prop="unitPrice"></el-table-column>
+        <el-table-column label="总金额" prop="totalAmount"></el-table-column>
+        <el-table-column label="供应商" prop="supplierName"></el-table-column>
+        <el-table-column label="供应商电话" prop="supplierPhone"></el-table-column>
         <el-table-column label="进货渠道" prop="channel"></el-table-column>
         <el-table-column label="进货日期" prop="date"></el-table-column>
+        <el-table-column label="状态" prop="status"></el-table-column>
         <el-table-column label="备注" prop="comment"></el-table-column>
         <el-table-column label="操作" header-align="center" width="160">
           <template #default="scope">
@@ -76,6 +81,18 @@
           <el-input-number :min="1" v-model="data.form.num"></el-input-number>
         </el-form-item>
 
+        <el-form-item label="单价(元)" prop="unitPrice">
+          <el-input-number v-model="data.form.unitPrice" :min="0" :precision="2" :step="0.1"></el-input-number>
+        </el-form-item>
+
+        <el-form-item label="供应商名称" prop="supplierName">
+          <el-input v-model="data.form.supplierName" placeholder="请输入供应商名称"></el-input>
+        </el-form-item>
+
+        <el-form-item label="供应商电话" prop="supplierPhone">
+          <el-input v-model="data.form.supplierPhone" placeholder="请输入供应商电话"></el-input>
+        </el-form-item>
+
         <el-form-item label="进货渠道" prop="channel">
           <el-input v-model="data.form.channel" placeholder="请输入进货渠道"></el-input>
         </el-form-item>
@@ -105,8 +122,8 @@ import request from "@/utils/request";
 import {reactive} from "vue";
 import {ElMessageBox, ElMessage} from "element-plus";
 
-// 文件上传的接口地址
-const uploadUrl = import.meta.env.VITE_BASE_URL + '/files/upload'
+// 文件上传的接口地址 - 使用代理
+const uploadUrl = '/api/files/upload'
 
 const data = reactive({
   pageNum: 1,
@@ -117,6 +134,9 @@ const data = reactive({
     goodsName: '',
     goodsId: null,
     num: null,
+    unitPrice: 0,
+    supplierName: '',
+    supplierPhone: '',
     channel: '',
     date: '',
     comment: ''
@@ -155,7 +175,7 @@ const handleGoodsNameChange = (goodsName) => {
 }
 
 // 获取农产品数据
-request.get('/goods/selectAll').then(res =>{
+request.get('/api/goods/selectAll').then(res =>{
   data.goodsList = res.data || []
 })
 
@@ -170,7 +190,7 @@ const load = () => {
     params[data.queryType] = data.queryValue
   }
 
-  request.get('/goodsStock/selectPage', {
+  request.get('/api/goodsStock/selectPage', {
     params: params
   }).then(res => {
     data.tableData = res.data?.list
@@ -197,6 +217,9 @@ const handleAdd = () => {
     goodsName: '',
     goodsId: null,
     num: null,
+    unitPrice: 0,
+    supplierName: '',
+    supplierPhone: '',
     channel: '',
     date: '',
     comment: ''
@@ -234,14 +257,14 @@ const add = () => {
   }
 
   // 发送到后端，后端会根据goodsName是否已存在来处理
-  request.post('/goodsStock/add', data.form).then(res => {
+  request.post('/api/goodsStock/add', data.form).then(res => {
     if (res.code === '200') {
       load()
       ElMessage.success('操作成功')
       data.formVisible = false
 
       // 刷新商品列表
-      request.get('/goods/selectAll').then(res =>{
+      request.get('/api/goods/selectAll').then(res =>{
         data.goodsList = res.data || []
       })
     } else {
@@ -264,14 +287,14 @@ const update = () => {
     return
   }
 
-  request.put('/goodsStock/update', data.form).then(res => {
+  request.put('/api/goodsStock/update', data.form).then(res => {
     if (res.code === '200') {
       load()
       ElMessage.success('操作成功')
       data.formVisible = false
 
       // 刷新商品列表
-      request.get('/goods/selectAll').then(res =>{
+      request.get('/api/goods/selectAll').then(res =>{
         data.goodsList = res.data || []
       })
     } else {
@@ -293,7 +316,7 @@ const save = () => {
 // 删除
 const handleDelete = (id) => {
   ElMessageBox.confirm('删除后数据无法恢复，您确定删除吗?', '删除确认', { type: 'warning' }).then(res => {
-    request.delete('/goodsStock/delete/' + id).then(res => {
+    request.delete('/api/goodsStock/delete/' + id).then(res => {
       if (res.code === '200') {
         load()
         ElMessage.success('操作成功')

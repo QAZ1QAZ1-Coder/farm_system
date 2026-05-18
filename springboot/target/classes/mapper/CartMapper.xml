@@ -22,8 +22,13 @@
         <result property="goodsUnit" column="goods_unit"/>
         <result property="goodsStore" column="goods_store"/>
         <result property="goodsSold" column="goods_sold"/>
+        <result property="goodsShipFee" column="goods_ship_fee"/>
         <result property="categoryId" column="category_id"/>
         <result property="categoryName" column="category_name"/>
+        <result property="goodsStatus" column="goods_status"/>
+        <result property="merchantId" column="merchant_id"/>
+        <result property="shopName" column="shop_name"/>
+        <result property="shopLogo" column="shop_logo"/>
         <result property="consignee" column="consignee"/>
         <result property="phone" column="phone"/>
         <result property="province" column="province"/>
@@ -62,7 +67,12 @@
                g.unit as goods_unit,
                g.store as goods_store,
                g.sold as goods_sold,
+               g.ship_fee as goods_ship_fee,
                g.category_id,
+               g.status as goods_status,
+               g.merchant_id,
+               m.shop_name as shop_name,
+               m.logo as shop_logo,
                cat.name as category_name,
                a.consignee,
                a.phone,
@@ -72,10 +82,11 @@
                a.detail as address_detail
         from cart c
         left join goods g on c.goods_id = g.id
+        left join merchant m on g.merchant_id = m.id
         left join category cat on g.category_id = cat.id
         left join address a on c.address_id = a.id
         where c.user_id = #{userId}
-        order by c.create_time desc
+        order by g.merchant_id, c.create_time desc
     </select>
 
     <select id="selectSelectedByUserId" resultMap="CartWithGoodsMap">
@@ -87,7 +98,12 @@
                g.unit as goods_unit,
                g.store as goods_store,
                g.sold as goods_sold,
+               g.ship_fee as goods_ship_fee,
                g.category_id,
+               g.status as goods_status,
+               g.merchant_id,
+               m.shop_name as shop_name,
+               m.logo as shop_logo,
                cat.name as category_name,
                a.consignee,
                a.phone,
@@ -97,10 +113,11 @@
                a.detail as address_detail
         from cart c
         left join goods g on c.goods_id = g.id
+        left join merchant m on g.merchant_id = m.id
         left join category cat on g.category_id = cat.id
         left join address a on c.address_id = a.id
         where c.user_id = #{userId} and c.selected = true
-        order by c.create_time desc
+        order by g.merchant_id, c.create_time desc
     </select>
 
 </mapper>

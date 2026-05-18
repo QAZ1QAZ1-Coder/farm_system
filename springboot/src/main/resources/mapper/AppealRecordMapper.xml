@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.AppealRecordMapper">
+
+    <insert id="insert" parameterType="com.example.entity.AppealRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO appeal_record (user_id, role_type, username, display_name, ban_reason, appeal_reason,
+                                   contact_phone, contact_email, status, create_time)
+        VALUES (#{userId}, #{roleType}, #{username}, #{displayName}, #{banReason}, #{appealReason},
+                #{contactPhone}, #{contactEmail}, 'PENDING', NOW())
+    </insert>
+
+    <select id="selectById" resultType="com.example.entity.AppealRecord">
+        SELECT * FROM appeal_record WHERE id = #{id}
+    </select>
+
+    <select id="selectAll" resultType="com.example.entity.AppealRecord">
+        SELECT * FROM appeal_record
+        <where>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="roleType != null and roleType != ''">
+                AND role_type = #{roleType}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="countPending" resultType="int">
+        SELECT COUNT(*) FROM appeal_record WHERE status = 'PENDING'
+    </select>
+
+    <update id="updateStatus">
+        UPDATE appeal_record
+        SET status = #{status},
+            reply_content = #{replyContent},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

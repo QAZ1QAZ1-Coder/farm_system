@@ -109,10 +109,10 @@
 							{{ item.status }}
 						</text>
 						<text v-else-if="item.status === '已发货'" style="color: #409eff; font-size: 24rpx; font-weight: bold;">
-							{{ item.status }}
+							待收货
 						</text>
 						<text v-else-if="item.status === '已完成'" style="color: #67c23a; font-size: 24rpx; font-weight: bold;">
-							{{ item.status }}
+							待评价
 						</text>
 						<text v-else-if="item.status === '已取消'" style="color: #f56c6c; font-size: 24rpx; font-weight: bold;">
 							{{ item.status }}
@@ -146,8 +146,8 @@
 				
 				<!-- 商品信息 -->
 				<view style="display: flex; align-items: center; margin-bottom: 20rpx;">
-					<image 
-						:src="item.goodsImg || '/static/images/product-default.png'" 
+					<image
+						:src="getImageUrl(item.goodsImg)"
 						:style="{
 							width: '140rpx',
 							height: '140rpx',
@@ -185,14 +185,14 @@
 							{{ formatTime(item.createTime) }}
 						</text>
 					</view>
-					<view style="flex: 1; text-align: right;">
-						<text style="font-size: 26rpx; color: #666; margin-right: 10rpx;">
-							共{{ item.num }}件商品 合计: 
-						</text>
-						<text style="font-size: 32rpx; font-weight: bold; color: #ff4757;">
-							¥{{ item.total }}
-						</text>
-					</view>
+					<view style="flex: 1; text-align: right; display: flex; justify-content: flex-end; align-items: center;">
+					<text style="font-size: 26rpx; color: #666; margin-right: 10rpx;">
+						共{{ item.num }}件商品 合计:
+					</text>
+					<text style="font-size: 32rpx; font-weight: bold; color: #ff4757;">
+						¥{{ calculateOrderTotal(item) }}
+					</text>
+				</view>
 				</view>
 				
 				<!-- 操作按钮 -->
@@ -271,7 +271,7 @@
 						</view>
 					</view>
 					
-					<!-- 已发货 -->
+					<!-- 待收货 -->
 					<view v-if="item.status === '已发货'" style="display: flex; gap: 20rpx;">
 						<view 
 							@click.stop="handleConfirmReceipt(item)"
@@ -463,6 +463,9 @@
 </template>
 
 <script>
+import BASE_URL from '../../utils/config.js'
+import { getImageUrl } from '../../utils/image.js'
+
 	export default {
 		data() {
 			return {
@@ -470,8 +473,8 @@
 					{ label: '全部', value: '' },
 					{ label: '待支付', value: '待支付' },
 					{ label: '待发货', value: '待发货' },
-					{ label: '已发货', value: '已发货' },
-					{ label: '已完成', value: '已完成' },
+					{ label: '待收货', value: '已发货' },
+					{ label: '待评价', value: '已完成' },
 					{ label: '已取消', value: '已取消' },
 					{ label: '已退款', value: '已退款' }
 				],
@@ -499,6 +502,19 @@
 			}
 		},
 		onShow() {
+			const status = uni.getStorageSync('orderStatus')
+			if (status) {
+				if (status === '退款') {
+					this.activeStatus = '退款'
+				} else if (status === '待评价' || status === '已完成') {
+					this.activeStatus = '已完成'
+				} else if (status === '全部') {
+					this.activeStatus = ''
+				} else {
+					this.activeStatus = status
+				}
+				uni.removeStorageSync('orderStatus')
+			}
 			this.load()
 		},
 		onPullDownRefresh() {
@@ -527,19 +543,31 @@
 					return
 				}
 				
-				let params = {
-					userId: user.id,
-					pageNum: 1,
-					pageSize: 10
+				let requestPromise
+				
+				if (this.activeStatus === '退款') {
+					requestPromise = this.$request.get('/orders/selectRefundOrders', { userId: user.id })
+				} else if (this.activeStatus === '已完成') {
+					requestPromise = this.$request.get('/comment/selectCanComment', { userId: user.id })
+				} else {
+					let params = {
+						userId: user.id,
+						pageNum: 1,
+						pageSize: 10
+					}
+					if (this.activeStatus) {
+						params.status = this.activeStatus
+					}
+					requestPromise = this.$request.get('/orders/selectPage', params)
 				}
 				
-				if (this.activeStatus) {
-					params.status = this.activeStatus
-				}
-				
-				this.$request.get('/orders/selectPage', params).then(res => {
+				requestPromise.then(res => {
 					if (res && res.code === '200') {
-						this.orderList = res.data?.list || []
+						if (this.activeStatus === '退款' || this.activeStatus === '已完成') {
+							this.orderList = res.data || []
+						} else {
+							this.orderList = res.data?.list || []
+						}
 					} else {
 						uni.showToast({
 							icon: 'none',
@@ -616,7 +644,7 @@
 					content: `确定要取消订单 ${order.orderNo} 吗？\n取消后商品库存将恢复`,
 					success: (res) => {
 						if (res.confirm) {
-							this.$request.post('/orders/cancel/' + order.id).then(res => {
+							this.$request.put('/orders/cancel/' + order.id).then(res => {
 								if (res && res.code === '200') {
 									uni.showToast({
 										icon: 'success',
@@ -683,6 +711,7 @@
 					id: order.id,
 					totalPrice: order.total,
 					paymentMethod: order.paymentMethod || 'wechat',
+					orderStatus: order.status,
 					refundReason: '',
 					refundDetail: ''
 				}
@@ -742,10 +771,19 @@
 				this.$request.post('/orders/applyRefund', refundData).then(res => {
 					uni.hideLoading()
 					if (res && res.code === '200') {
-						uni.showToast({
-							icon: 'success',
-							title: '退款申请已提交'
-						})
+						const orderStatus = this.refundForm.orderStatus
+						if (orderStatus === '待发货') {
+							uni.showToast({
+								icon: 'success',
+								title: '退款成功',
+								duration: 2000
+							})
+						} else {
+							uni.showToast({
+								icon: 'success',
+								title: '退款申请已提交，等待商家审核'
+							})
+						}
 						this.closeRefundModal()
 						this.load()
 					} else {
@@ -873,8 +911,26 @@
 				if (typeof time === 'number') {
 					return new Date(time).toLocaleString()
 				}
-				return time
+				return time.replace('T', ' ')
 			},
+
+			// 计算订单总金额
+			calculateOrderTotal(item) {
+				// 优先使用totalAmount或total字段
+				if (item.totalAmount && parseFloat(item.totalAmount) > 0) {
+					return parseFloat(item.totalAmount).toFixed(2)
+				}
+				if (item.total && parseFloat(item.total) > 0) {
+					return parseFloat(item.total).toFixed(2)
+				}
+				// 如果没有总金额，使用 price * num 计算
+				const price = parseFloat(item.price) || 0
+				const num = parseInt(item.num) || 1
+				const total = price * num
+				return total.toFixed(2)
+			},
+
+			getImageUrl,
 			// 新增：跳转到订单详情
 				goToOrderDetail(orderId) {
 					if (!orderId) {

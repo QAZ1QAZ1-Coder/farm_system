@@ -2,13 +2,21 @@ package com.example.entity;
 
 import lombok.Data;
 
-//农产品分类
+import java.util.Date;
+import java.util.List;
+
 @Data
 public class Category {
-    //分类id
     private Integer id;
-    //分类名称
     private String name;
-
-
+    private String icon;
+    private String description;
+    private String status;
+    private Integer parentId;
+    private Integer sortOrder;
+    private Date createTime;
+    private Date updateTime;
+    private Integer productCount;
+    private String parentName;
+    private List<Category> children;
 }

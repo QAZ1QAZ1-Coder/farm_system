@@ -1,0 +1,10 @@
+-- 添加订单表缺失的地址字段
+ALTER TABLE orders ADD COLUMN consignee VARCHAR(100) COMMENT '收货人';
+ALTER TABLE orders ADD COLUMN phone VARCHAR(20) COMMENT '联系电话';
+ALTER TABLE orders ADD COLUMN province VARCHAR(100) COMMENT '省份';
+ALTER TABLE orders ADD COLUMN city VARCHAR(100) COMMENT '城市';
+ALTER TABLE orders ADD COLUMN district VARCHAR(100) COMMENT '区县';
+ALTER TABLE orders ADD COLUMN address_detail VARCHAR(500) COMMENT '详细地址';
+
+-- 查看表结构
+DESCRIBE orders;

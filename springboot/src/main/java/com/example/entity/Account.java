@@ -20,7 +20,16 @@ public class Account {
     private String newPassword;
     /** 头像 */
     private String avatar;
+    /** 手机号 */
+    private String phone;
+    /** 邮箱 */
+    private String email;
     private String token; // 新增token字段
+    /** 验证码 */
+    private String verifyCode;
+    /** 登录方式：password-密码登录，phone-验证码登录 */
+    private String loginType;
+
 
 
 }

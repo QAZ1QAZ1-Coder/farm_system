@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.MerchantAccountMapper">
+
+    <resultMap id="MerchantAccountResult" type="com.example.entity.MerchantAccount">
+        <id property="id" column="id" />
+        <result property="merchantId" column="merchant_id" />
+        <result property="availableBalance" column="available_balance" />
+        <result property="pendingSettlement" column="pending_settlement" />
+        <result property="monthlyIncome" column="monthly_income" />
+        <result property="lastMonthIncome" column="last_month_income" />
+        <result property="incomeGrowth" column="income_growth" />
+        <result property="createTime" column="create_time" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <select id="getByMerchantId" resultMap="MerchantAccountResult">
+        SELECT * FROM merchant_account WHERE merchant_id = #{merchantId}
+    </select>
+
+    <insert id="create">
+        INSERT INTO merchant_account (
+            merchant_id, 
+            available_balance, 
+            pending_settlement, 
+            monthly_income, 
+            last_month_income, 
+            income_growth, 
+            create_time, 
+            update_time
+        ) VALUES (
+            #{merchantId}, 
+            #{availableBalance}, 
+            #{pendingSettlement}, 
+            #{monthlyIncome}, 
+            #{lastMonthIncome}, 
+            #{incomeGrowth}, 
+            NOW(), 
+            NOW()
+        )
+    </insert>
+
+    <update id="update">
+        UPDATE merchant_account SET
+            available_balance = #{availableBalance},
+            pending_settlement = #{pendingSettlement},
+            monthly_income = #{monthlyIncome},
+            last_month_income = #{lastMonthIncome},
+            income_growth = #{incomeGrowth},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateAvailableBalance">
+        UPDATE merchant_account 
+        SET available_balance = available_balance + #{amount}, 
+            update_time = NOW()
+        WHERE merchant_id = #{merchantId}
+    </update>
+
+    <update id="updatePendingSettlement">
+        UPDATE merchant_account 
+        SET pending_settlement = pending_settlement + #{amount}, 
+            update_time = NOW()
+        WHERE merchant_id = #{merchantId}
+    </update>
+
+</mapper>

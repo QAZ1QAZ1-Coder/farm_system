@@ -5,24 +5,50 @@
 <mapper namespace="com.example.mapper.GoodsStockMapper">
 
     <select id="selectAll" resultType="com.example.entity.GoodsStock">
-        select goods_stock.*, goods.name as goodsName from goods_stock
+        select goods_stock.*, goods.name as goodsName, goods.img as goodsImage from goods_stock
         left join goods on goods_stock.goods_id = goods.id
         <where>
-            <if test="goodsName != null"> and goods.name like concat('%', #{goodsName}, '%')</if>
-            <if test="channel != null"> and channel like concat('%', #{channel}, '%')</if>
+            <if test="merchantId != null"> and goods_stock.merchant_id = #{merchantId}</if>
+            <if test="goodsName != null and goodsName != ''"> and goods.name like concat('%', #{goodsName}, '%')</if>
+            <if test="supplierName != null and supplierName != ''"> and goods_stock.supplier_name like concat('%', #{supplierName}, '%')</if>
+            <if test="channel != null and channel != ''"> and goods_stock.channel like concat('%', #{channel}, '%')</if>
+            <if test="status != null and status != ''"> and goods_stock.status = #{status}</if>
+            <if test="date != null and date != ''"> and goods_stock.date = #{date}</if>
+            <if test="isRestock != null"> and goods_stock.is_restock = #{isRestock}</if>
         </where>
+        order by create_time desc
     </select>
 
-    <!-- 修复这里：应该是goods_stock表的insert，不是goods表 -->
     <insert id="insert" parameterType="com.example.entity.GoodsStock" useGeneratedKeys="true" keyProperty="id">
-        insert into goods_stock(goods_id, num, channel, date, comment)
-        values (#{goodsId}, #{num}, #{channel}, #{date}, #{comment})
+        insert into goods_stock(merchant_id, goods_id, num, unit_price, total_amount,
+                                supplier_name, supplier_phone, channel, date, comment, is_restock, status)
+        values (#{merchantId}, #{goodsId}, #{num}, #{unitPrice}, #{totalAmount},
+                #{supplierName}, #{supplierPhone}, #{channel}, #{date}, #{comment}, #{isRestock}, #{status})
     </insert>
 
     <update id="updateById" parameterType="com.example.entity.GoodsStock">
-        update goods_stock set goods_id = #{goodsId}, num = #{num}, channel = #{channel},
-                               date = #{date}, comment = #{comment}
+        update goods_stock set merchant_id = #{merchantId}, goods_id = #{goodsId}, num = #{num},
+                               unit_price = #{unitPrice}, total_amount = #{totalAmount},
+                               supplier_name = #{supplierName}, supplier_phone = #{supplierPhone},
+                               channel = #{channel}, date = #{date}, comment = #{comment},
+                               is_restock = #{isRestock}, status = #{status}
         where id = #{id}
     </update>
+
+    <select id="selectLatestByGoodsId" resultType="com.example.entity.GoodsStock">
+        select * from goods_stock
+        where goods_id = #{goodsId} and merchant_id = #{merchantId}
+        order by create_time desc
+        limit 1
+    </select>
+
+    <select id="selectStatistics" resultType="map">
+        select 
+            sum(total_amount) as totalAmount,
+            count(case when status = '待处理' then 1 end) as pendingCount,
+            count(distinct supplier_name) as supplierCount
+        from goods_stock
+        where merchant_id = #{merchantId}
+    </select>
 
 </mapper>

@@ -4,6 +4,7 @@ import com.example.utils.JwtTokenUtil;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
@@ -13,66 +14,80 @@ public class JwtInterceptor implements HandlerInterceptor {
     @Resource
     private JwtTokenUtil jwtTokenUtil;
 
+    @Value("${jwt.secret:mySecretKey}")
+    private String secret;
+
+    private void setCorsHeaders(HttpServletRequest request, HttpServletResponse response) {
+        String origin = request.getHeader("Origin");
+        if (origin != null && (origin.startsWith("http://localhost") || origin.startsWith("http://127.0.0.1") || origin.startsWith("http://192.168"))) {
+            response.setHeader("Access-Control-Allow-Origin", origin);
+        } else {
+            response.setHeader("Access-Control-Allow-Origin", "*");
+        }
+        response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS, PATCH");
+        response.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, token");
+        response.setHeader("Access-Control-Max-Age", "3600");
+        response.setHeader("Access-Control-Allow-Credentials", "true");
+    }
+
     @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-        // 放行公开接口
-        String uri = request.getRequestURI();
-        System.out.println("🔍 拦截器处理请求: " + uri);
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
+            throws Exception {
+        String method = request.getMethod();
 
-        // 特别放行 currentUser 接口 - 完全放行，不验证token
-        if (uri.equals("/user/currentUser")) {
-            System.out.println("✅ 完全放行 currentUser 接口，不验证Token");
+        if ("OPTIONS".equalsIgnoreCase(method)) {
+            setCorsHeaders(request, response);
+            response.setStatus(200);
             return true;
         }
 
-        // 其他公开接口
-        if (uri.equals("/login") || uri.equals("/register") || uri.equals("/")) {
-            System.out.println("✅ 放行公开接口: " + uri);
-            return true;
-        }
-
-        // 获取token
         String token = request.getHeader("Authorization");
-        System.out.println("📨 Authorization头: " + (token != null ? token.substring(0, Math.min(token.length(), 20)) + "..." : "null"));
 
         if (token != null && token.startsWith("Bearer ")) {
             token = token.substring(7);
-            System.out.println("🔐 提取后的Token: " + (token.length() > 20 ? token.substring(0, 20) + "..." : token));
         } else {
-            System.out.println("❌ 未找到有效的Token");
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            setCorsHeaders(request, response);
+            response.setStatus(401);
             response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"code\":\"401\",\"msg\":\"Token无效或已过期\"}");
+            response.getWriter().write("{\"code\":\"401\",\"msg\":\"请先登录\"}");
             return false;
         }
 
-        // 验证token
-        if (!jwtTokenUtil.validateToken(token)) {
-            System.out.println("❌ Token验证失败");
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        try {
+            boolean isValid = jwtTokenUtil.validateToken(token);
+
+            if (!isValid) {
+                setCorsHeaders(request, response);
+                response.setStatus(401);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"code\":\"401\",\"msg\":\"登录已过期，请重新登录\"}");
+                return false;
+            }
+
+            boolean isExpired = jwtTokenUtil.isTokenExpired(token);
+
+            if (isExpired) {
+                setCorsHeaders(request, response);
+                response.setStatus(401);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"code\":\"401\",\"msg\":\"登录已过期，请重新登录\"}");
+                return false;
+            }
+
+            Integer userId = jwtTokenUtil.getUserIdFromToken(token);
+            String username = jwtTokenUtil.getUsernameFromToken(token);
+            String role = jwtTokenUtil.getRoleFromToken(token);
+
+            request.setAttribute("userId", userId);
+            request.setAttribute("username", username);
+            request.setAttribute("role", role);
+        } catch (Exception e) {
+            setCorsHeaders(request, response);
+            response.setStatus(401);
             response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"code\":\"401\",\"msg\":\"Token无效或已过期\"}");
+            response.getWriter().write("{\"code\":\"401\",\"msg\":\"无效的登录凭证\"}");
             return false;
         }
-
-        if (jwtTokenUtil.isTokenExpired(token)) {
-            System.out.println("❌ Token已过期");
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"code\":\"401\",\"msg\":\"Token无效或已过期\"}");
-            return false;
-        }
-
-        // 将用户信息存入request
-        Integer userId = jwtTokenUtil.getUserIdFromToken(token);
-        String username = jwtTokenUtil.getUsernameFromToken(token);
-        String role = jwtTokenUtil.getRoleFromToken(token);
-
-        request.setAttribute("userId", userId);
-        request.setAttribute("username", username);
-        request.setAttribute("role", role);
-
-        System.out.println("✅ 用户信息设置到request: userId=" + userId + ", username=" + username + ", role=" + role);
 
         return true;
     }

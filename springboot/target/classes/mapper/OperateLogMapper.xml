@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.OperateLogMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.entity.OperateLog">
+        <id column="id" property="id"/>
+        <result column="admin_id" property="adminId"/>
+        <result column="admin_name" property="adminName"/>
+        <result column="order_id" property="orderId"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="action_type" property="actionType"/>
+        <result column="description" property="description"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.entity.OperateLog" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO operate_log (admin_id, admin_name, order_id, order_no, action_type, description, create_time)
+        VALUES (#{adminId}, #{adminName}, #{orderId}, #{orderNo}, #{actionType}, #{description}, NOW())
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM operate_log WHERE id = #{id}
+    </select>
+
+    <select id="selectByOrderId" resultMap="BaseResultMap">
+        SELECT * FROM operate_log WHERE order_id = #{orderId} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByAdminId" resultMap="BaseResultMap">
+        SELECT * FROM operate_log WHERE admin_id = #{adminId} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT * FROM operate_log ORDER BY create_time DESC
+    </select>
+
+</mapper>

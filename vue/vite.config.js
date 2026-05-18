@@ -42,11 +42,21 @@ export default defineConfig({
   server: {
     port: 3000,
     proxy: {
-      '/api': {
-        target: 'http://192.168.88.1:9090',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, '')
+      '^/api': {
+        target: 'http://localhost:9090',
+        changeOrigin: true
+      },
+      '^/user/wechat': {
+        target: 'http://localhost:9090',
+        changeOrigin: true
       }
+    }
+  },
+  // 生产环境移除console.log和debugger
+  build: {
+    minify: 'esbuild',
+    esbuild: {
+      drop: ['console', 'debugger']
     }
   }
 })

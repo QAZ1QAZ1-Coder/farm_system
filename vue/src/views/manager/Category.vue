@@ -56,8 +56,8 @@ import request from "@/utils/request";
 import {reactive} from "vue";
 import {ElMessageBox, ElMessage} from "element-plus";
 
-// 文件上传的接口地址
-const uploadUrl = import.meta.env.VITE_BASE_URL + '/files/upload'
+// 文件上传的接口地址 - 使用代理
+const uploadUrl = '/api/files/upload'
 
 const data = reactive({
   pageNum: 1,
@@ -83,7 +83,7 @@ const handleSizeChange = (pageSize) => {
 }
 // 分页查询
 const load = () => {
-  request.get('/category/selectPage', {
+  request.get('/api/admin/category/selectPage', {
     params: {
       pageNum: data.pageNum,
       pageSize: data.pageSize,
@@ -109,7 +109,7 @@ const handleEdit = (row) => {
 
 // 新增保存
 const add = () => {
-  request.post('/category/add', data.form).then(res => {
+  request.post('/api/admin/category/add', data.form).then(res => {
     if (res.code === '200') {
       load()
       ElMessage.success('操作成功')
@@ -122,7 +122,7 @@ const add = () => {
 
 // 编辑保存
 const update = () => {
-  request.put('/category/update', data.form).then(res => {
+  request.put('/api/admin/category/update', data.form).then(res => {
     if (res.code === '200') {
       load()
       ElMessage.success('操作成功')
@@ -142,7 +142,7 @@ const save = () => {
 // 删除
 const handleDelete = (id) => {
   ElMessageBox.confirm('删除后数据无法恢复，您确定删除吗?', '删除确认', { type: 'warning' }).then(res => {
-    request.delete('/category/delete/' + id).then(res => {
+    request.delete('/api/admin/category/delete/' + id).then(res => {
       if (res.code === '200') {
         load()
         ElMessage.success('操作成功')

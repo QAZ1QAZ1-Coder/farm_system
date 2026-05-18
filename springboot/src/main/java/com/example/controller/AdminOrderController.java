@@ -31,19 +31,9 @@ public class AdminOrderController {
             @RequestParam(required = false) String buyerName,
             @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "10") Integer pageSize) {
-        System.out.println("\n========== AdminOrderController.selectOrderList ==========");
-        System.out.println("buyerName参数: [" + buyerName + "]");
-        System.out.println("orderNo参数: [" + orderNo + "]");
-        System.out.println("=======================================================");
         PageInfo<AdminOrderListVO> page = adminOrderService.selectOrderList(
                 status, shopName, startTime, endTime, orderNo, buyerName, pageNum, pageSize);
         return Result.success(page);
-    }
-
-    @GetMapping("/debug/users")
-    public Result debugUsers() {
-        java.util.List<java.util.Map<String, Object>> users = adminOrderMapper.debugQueryUsers();
-        return Result.success(users);
     }
 
     @GetMapping("/{id}")

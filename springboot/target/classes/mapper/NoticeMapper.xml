@@ -1,25 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE mapper
-        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.example.mapper.NoticeMapper">
 
     <select id="selectAll" resultType="com.example.entity.Notice">
         select * from notice
         <where>
             <if test="title != null"> and title like concat('%', #{title}, '%')</if>
+            <if test="publisherType != null"> and publisher_type = #{publisherType}</if>
+            <if test="merchantId != null"> and merchant_id = #{merchantId}</if>
+            <if test="status != null"> and status = #{status}</if>
         </where>
         order by id desc
     </select>
 
-    <insert id="insert" parameterType="com.example.entity.Notice" useGeneratedKeys="true">
-        insert into notice(id, title, content, time )
-        values (#{id}, #{title}, #{content}, #{time})
+    <insert id="insert" parameterType="com.example.entity.Notice" useGeneratedKeys="true" keyProperty="id">
+        insert into notice(title, content, time, image, status, publisher_type, merchant_id, reject_reason)
+        values (#{title}, #{content}, #{time}, #{image}, #{status}, #{publisherType}, #{merchantId}, #{rejectReason})
     </insert>
 
     <update id="updateById" parameterType="com.example.entity.Notice">
-        update notice set title = #{title}, content = #{content}, time = #{time}
-        where id = #{id} 
+        update notice
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="time != null">time = #{time},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="publisherType != null">publisher_type = #{publisherType},</if>
+            <if test="merchantId != null">merchant_id = #{merchantId},</if>
+            <if test="rejectReason != null">reject_reason = #{rejectReason},</if>
+            <if test="rejectReason == null">reject_reason = NULL,</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="incrementViews">
+        update notice set views = views + 1 where id = #{id}
     </update>
 
 </mapper>

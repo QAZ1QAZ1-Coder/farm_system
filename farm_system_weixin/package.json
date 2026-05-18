@@ -1,0 +1,20 @@
+{
+  "name": "farm_system_weixin",
+  "version": "1.0.0",
+  "description": "Farm System WeChat Mini Program",
+  "main": "main.js",
+  "scripts": {
+    "dev:mp-weixin": "uni build --watch --platform mp-weixin",
+    "build:mp-weixin": "uni build --platform mp-weixin"
+  },
+  "dependencies": {
+    "@dcloudio/uni-ui": "^1.4.16"
+  },
+  "devDependencies": {
+    "babel-plugin-import": "^1.13.3"
+  },
+  "browserslist": [
+    "Android >= 4.4",
+    "iOS >= 9.0"
+  ]
+}

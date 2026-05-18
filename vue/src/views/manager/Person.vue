@@ -1,10 +1,20 @@
-<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div style="width: 50%">
     <div class="card" style="padding: 30px">
       <el-form :model="form" label-width="100px" style="padding-right: 50px">
         <div style="margin: 20px 0; text-align: center">
-          <el-upload :show-file-list="false" class="avatar-uploader" :action="uploadUrl" :on-success="handleFileUpload">
-            <img v-if="form.avatar" :src="getImageUrl(form.avatar)" class="avatar" />
+          <el-upload
+            :show-file-list="false"
+            class="avatar-uploader"
+            :action="uploadUrl"
+            :headers="uploadHeaders()"
+            name="file"
+            accept="image/*"
+            :on-success="handleFileUpload"
+            :on-error="handleUploadError"
+            :before-upload="beforeAvatarUpload"
+          >
+            <img v-if="form.avatar" :src="getImageUrl(form.avatar)" class="avatar" onerror="this.src='https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'" />
             <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
           </el-upload>
         </div>
@@ -35,6 +45,37 @@
         <div style="text-align: center">
           <el-button type="primary" @click="save">保存</el-button>
         </div>
+
+        <!-- 普通用户显示快捷入口 -->
+        <div v-if="form.role === 'USER'" style="margin-top: 20px;">
+          <div style="font-size: 16px; font-weight: bold; margin-bottom: 12px; color: #303133;">快捷入口</div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+            <el-button @click="router.push('/favorite')" style="height: auto; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+              <el-icon :size="24" color="#e6a23c"><Star /></el-icon>
+              <span style="font-size: 13px;">我的收藏</span>
+            </el-button>
+            <el-button @click="router.push('/followed-shops')" style="height: auto; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+              <el-icon :size="24" color="#409eff"><Shop /></el-icon>
+              <span style="font-size: 13px;">关注店铺</span>
+            </el-button>
+            <el-button @click="router.push('/commentList')" style="height: auto; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+              <el-icon :size="24" color="#f56c6c"><ChatDotRound /></el-icon>
+              <span style="font-size: 13px;">我的评价</span>
+            </el-button>
+            <el-button @click="router.push('/address')" style="height: auto; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+              <el-icon :size="24" color="#67c23a"><Location /></el-icon>
+              <span style="font-size: 13px;">地址管理</span>
+            </el-button>
+            <el-button @click="router.push('/security')" style="height: auto; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+              <el-icon :size="24" color="#909399"><Lock /></el-icon>
+              <span style="font-size: 13px;">安全设置</span>
+            </el-button>
+            <el-button @click="router.push('/orders')" style="height: auto; padding: 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+              <el-icon :size="24" color="#0f5238"><Document /></el-icon>
+              <span style="font-size: 13px;">我的订单</span>
+            </el-button>
+          </div>
+        </div>
       </el-form>
     </div>
   </div>
@@ -44,10 +85,66 @@
 import { ref, reactive, onMounted } from "vue"
 import request from "@/utils/request";
 import { ElMessage } from "element-plus";
-import { Plus } from '@element-plus/icons-vue'
+import { Plus, Star, Shop, ChatDotRound, Location, Lock, Document } from '@element-plus/icons-vue'
+import router from "@/router";
 
-// 文件上传的接口地址
-const uploadUrl = import.meta.env.VITE_BASE_URL + '/files/upload'
+// 文件上传的接口地址 - 使用代理
+const uploadUrl = '/api/files/upload'
+
+// 上传请求头（携带Token）
+const uploadHeaders = () => {
+  const userData = JSON.parse(localStorage.getItem('system-user') || '{}')
+  const headers = {}
+  if (userData.token) {
+    headers['Authorization'] = 'Bearer ' + userData.token
+  }
+  console.log('上传请求头:', headers)
+  return headers
+}
+
+// 上传前的验证
+const beforeAvatarUpload = (file) => {
+  console.log('=== Person.vue 上传前验证 ===')
+  console.log('文件类型:', file.type)
+  console.log('文件大小:', file.size)
+
+  const isImage = file.type.startsWith('image/')
+  const isLt5M = file.size / 1024 / 1024 < 5
+
+  if (!isImage) {
+    ElMessage.error('只能上传图片文件！')
+    return false
+  }
+  if (!isLt5M) {
+    ElMessage.error('图片大小不能超过 5MB！')
+    return false
+  }
+
+  console.log('✅ 文件验证通过')
+  return true
+}
+
+// 上传失败的处理
+const handleUploadError = (error, file, fileList) => {
+  console.error('=== Person.vue 上传失败 ===')
+  console.error('错误:', error)
+  console.error('文件:', file)
+  console.error('文件列表:', fileList)
+
+  try {
+    // 尝试解析错误信息
+    const errorObj = JSON.parse(error.message)
+    ElMessage.error(errorObj.msg || '头像上传失败')
+  } catch (e) {
+    ElMessage.error('头像上传失败，请重试')
+  }
+}
+
+// 跳转到收藏页面
+const goToFavorite = () => {
+  console.log('点击我的收藏按钮，跳转到收藏页面');
+  router.push({ path: '/favorite' });
+}
 
 // 使用 reactive 管理表单数据
 const form = reactive({
@@ -67,22 +164,44 @@ const originalName = ref('')
 
 // 图片URL处理
 const getImageUrl = (avatar) => {
+  console.log('处理头像URL, 原始值:', avatar);
+
   if (!avatar) {
-    return ''
+    console.log('头像为空，返回默认头像');
+    return 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'
   }
 
   // 如果已经是完整URL，直接返回
   if (avatar.startsWith('http')) {
+    console.log('完整URL:', avatar);
     return avatar
+  }
+
+  // 如果是以 /api/files/preview/ 开头的路径，直接拼接基础URL
+  if (avatar.startsWith('/api/files/preview/')) {
+    const fullUrl = `${import.meta.env.VITE_BASE_URL || 'http://localhost:9090'}${avatar}`
+    console.log('拼接预览路径:', fullUrl);
+    return fullUrl
+  }
+
+  // 如果是以 /api/files/ 开头的路径，直接拼接基础URL
+  if (avatar.startsWith('/api/files/')) {
+    const fullUrl = `${import.meta.env.VITE_BASE_URL || 'http://localhost:9090'}${avatar}`
+    console.log('拼接API路径:', fullUrl);
+    return fullUrl
   }
 
   // 如果是以 /files/ 开头的完整路径，直接拼接基础URL
   if (avatar.startsWith('/files/')) {
-    return `http://192.168.88.1:9090${avatar}`
+    const fullUrl = `${import.meta.env.VITE_BASE_URL || 'http://localhost:9090'}/api${avatar}`
+    console.log('拼接完整路径:', fullUrl);
+    return fullUrl
   }
 
   // 如果是文件名，拼接完整URL
-  return `http://192.168.88.1:9090/files/preview/${avatar}`
+  const fullUrl = `${import.meta.env.VITE_BASE_URL || 'http://localhost:9090'}/api/files/preview/${avatar}`
+  console.log('拼接预览URL:', fullUrl);
+  return fullUrl
 }
 
 // 加载用户信息
@@ -90,6 +209,13 @@ const loadUserInfo = async () => {
   try {
     // 获取本地存储的用户信息
     const localUser = JSON.parse(localStorage.getItem('system-user') || '{}')
+
+    console.log('=== Person.vue 加载用户信息 ===')
+    console.log('localStorage中的用户数据:', localUser)
+    console.log('Token状态:', localUser.token ? '存在' : '缺失')
+    if (localUser.token) {
+      console.log('Token内容:', localUser.token.substring(0, 30) + '...')
+    }
 
     if (!localUser.id) {
       ElMessage.error('用户未登录')
@@ -99,15 +225,18 @@ const loadUserInfo = async () => {
     let res
     if (localUser.role === 'ADMIN') {
       // 管理员根据ID查询管理员信息
-      res = await request.get('/admin/selectById/' + localUser.id)
+      res = await request.get('/api/admin/selectById/' + localUser.id)
     } else {
       // 普通用户根据ID查询用户信息
-      res = await request.get('/user/selectById/' + localUser.id)
+      res = await request.get('/api/user/selectById/' + localUser.id)
     }
 
     if (res.code === '200' && res.data) {
       // 直接使用后端返回的字段名
       const userData = res.data
+      console.log('后端返回的用户数据:', userData)
+      console.log('头像字段值:', userData.avatar)
+
       const formattedData = {
         id: userData.id,
         username: userData.username,
@@ -119,18 +248,22 @@ const loadUserInfo = async () => {
         role: userData.role || localUser.role // 保留原有角色
       }
 
+      console.log('格式化后的数据:', formattedData)
+
       // 将转换后的数据设置到表单中
       Object.assign(form, formattedData)
-      
+
       // 保存原始名称用于验证
       originalName.value = userData.name || ''
 
-      // 更新本地存储（保留token）
+      // 更新本地存储（保留原有的token，不要覆盖）
       const updatedUser = {
-        ...localUser,
+        ...localUser,  // 保留原有的所有信息（包括token）
         ...formattedData,
-        token: localUser.token // 保留token
+        token: localUser.token  // 确保token不被覆盖
       }
+      console.log('✅ Person.vue: 保存到localStorage，Token状态:', updatedUser.token ? '存在' : '缺失')
+      console.log('✅ Token内容:', updatedUser.token ? updatedUser.token.substring(0, 30) + '...' : '无')
       localStorage.setItem('system-user', JSON.stringify(updatedUser))
     } else {
       ElMessage.error(res.msg || '获取用户信息失败')
@@ -141,12 +274,20 @@ const loadUserInfo = async () => {
   }
 }
 
-const handleFileUpload = (file) => {
-  if (file && file.data) {
-    form.avatar = file.data
+const handleFileUpload = (response, file, fileList) => {
+  console.log('=== Person.vue 头像上传 ===')
+  console.log('上传响应:', response)
+  console.log('文件对象:', file)
+  console.log('文件列表:', fileList)
+
+  if (response && response.code === '200' && response.data) {
+    console.log('✅ 上传成功，返回的头像路径:', response.data)
+    form.avatar = response.data
+    console.log('✅ form.avatar 已更新:', form.avatar)
     ElMessage.success('头像上传成功')
   } else {
-    ElMessage.error('头像上传失败')
+    console.error('❌ 上传失败:', response)
+    ElMessage.error(response.msg || '头像上传失败')
   }
 }
 
@@ -173,7 +314,7 @@ const checkName = async () => {
   }
   
   try {
-    const res = await request.post('/user/checkName', {
+    const res = await request.post('/api/user/checkName', {
       name: name,
       id: form.id
     })
@@ -245,7 +386,7 @@ const save = async () => {
   console.log('保存数据:', requestData)
 
   try {
-    const apiUrl = form.role === 'ADMIN' ? '/admin/update' : '/user/update'
+    const apiUrl = form.role === 'ADMIN' ? '/api/admin/update' : '/api/user/update'
     const res = await request.put(apiUrl, requestData)
 
     if (res.code === '200') {

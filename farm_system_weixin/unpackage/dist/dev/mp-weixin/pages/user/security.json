@@ -1,7 +1,7 @@
 {
-  "navigationBarTitleText": "账户安全",
+  "navigationBarTitleText": "账号与安全",
   "enablePullDownRefresh": true,
   "usingComponents": {
-    "uni-icons": "/uni_modules/uni-icons/components/uni-icons/uni-icons"
+    "uni-icons": "../../uni_modules/uni-icons/components/uni-icons/uni-icons"
   }
 }

@@ -7,64 +7,89 @@ import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
-
-/**
- * 系统公告业务处理
- **/
 @Service
 public class CategoryService {
 
     @Resource
     private CategoryMapper categoryMapper;
 
-    /**
-     * 新增
-     */
     public void add(Category category) {
+        if (category.getStatus() == null || category.getStatus().isEmpty()) {
+            category.setStatus("active");
+        }
+        if (category.getParentId() == null) {
+            category.setParentId(0);
+        }
+        if (category.getSortOrder() == null) {
+            category.setSortOrder(0);
+        }
         categoryMapper.insert(category);
     }
 
-    /**
-     * 删除
-     */
     public void deleteById(Integer id) {
         categoryMapper.deleteById(id);
     }
 
-
-    /**
-     * 修改
-     */
     public void updateById(Category category) {
         categoryMapper.updateById(category);
     }
 
-    /**
-     * 根据标题查询
-     */
     public Category selectById(Integer id) {
         return categoryMapper.selectById(id);
     }
 
-    /**
-     * 查询所有
-     */
     public List<Category> selectAll(Category category) {
-        return categoryMapper.selectAll(category);
+        List<Category> list = categoryMapper.selectAll(category);
+        list.forEach(c -> c.setProductCount(categoryMapper.countGoodsByCategoryId(c.getId())));
+        return list;
     }
 
-    /**
-     * 分页查询
-     */
     public PageInfo<Category> selectPage(Category category, Integer pageNum, Integer pageSize) {
         PageHelper.startPage(pageNum, pageSize);
         List<Category> list = categoryMapper.selectAll(category);
+        list.forEach(c -> c.setProductCount(categoryMapper.countGoodsByCategoryId(c.getId())));
         return PageInfo.of(list);
     }
 
+    public List<Category> selectActiveCategories() {
+        return categoryMapper.selectActiveCategories();
+    }
 
+    /**
+     * 商家专用：获取所有启用的分类，并统计该商家的商品数量（包含子分类）
+     */
+    public List<Category> selectActiveCategoriesByMerchant(Integer merchantId) {
+        List<Category> list = categoryMapper.selectActiveCategoriesByMerchant(merchantId);
+        list.forEach(c -> c.setProductCount(categoryMapper.countGoodsByCategoryIdAndMerchant(c.getId(), merchantId)));
+        return list;
+    }
 
+    public boolean existsById(Integer id) {
+        return categoryMapper.selectById(id) != null;
+    }
+
+    public boolean isActiveCategory(Integer id) {
+        Category category = categoryMapper.selectById(id);
+        return category != null && "active".equals(category.getStatus());
+    }
+
+    public int countGoodsByCategoryId(Integer categoryId) {
+        return categoryMapper.countGoodsByCategoryId(categoryId);
+    }
+
+    public List<Category> selectTree() {
+        List<Category> all = categoryMapper.selectActiveCategories();
+        List<Category> roots = all.stream()
+                .filter(c -> c.getParentId() == null || c.getParentId() == 0)
+                .collect(Collectors.toList());
+        for (Category root : roots) {
+            root.setChildren(all.stream()
+                    .filter(c -> root.getId().equals(c.getParentId()))
+                    .collect(Collectors.toList()));
+        }
+        return roots;
+    }
 }

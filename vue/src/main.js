@@ -9,12 +9,12 @@ import '@/assets/css/global.css'
 
 const app = createApp(App)
 
+for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+  app.component(key, component)
+}
+
 app.use(router)
 app.use(ElementPlus, {
     locale: zhCn,
 })
 app.mount('#app')
-
-for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
-    app.component(key, component)
-}

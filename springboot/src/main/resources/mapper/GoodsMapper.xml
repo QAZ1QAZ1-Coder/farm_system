@@ -5,28 +5,123 @@
 <mapper namespace="com.example.mapper.GoodsMapper">
 
     <select id="selectAll" resultType="com.example.entity.Goods">
-        select goods.*, category.name as categoryName from goods
+        select goods.*, category.name as categoryName, merchant.shop_name as shopName, merchant.logo as shopLogo,
+        COALESCE(merchant.vip_status, 0) as shopVipStatus from goods
         left join category on goods.category_id = category.id
+        left join merchant on goods.merchant_id = merchant.id
         <where>
-            <if test="name != null"> and goods.name like concat('%', #{name}, '%')</if>
+            <if test="name != null and name != ''">
+                and (
+                    goods.name like concat('%', #{name}, '%')
+                    or merchant.shop_name like concat('%', #{name}, '%')
+                    or category.name like concat('%', #{name}, '%')
+                )
+            </if>
+            <if test="shopName != null and shopName != ''">
+                and merchant.shop_name like concat('%', #{shopName}, '%')
+            </if>
             <if test="categoryName != null"> and category.name like concat('%', #{categoryName}, '%')</if>
             <if test="categoryId != null"> and goods.category_id = #{categoryId}</if>
+            <if test="status != null and status != ''"> and goods.status = #{status}</if>
+            <if test="excludeDisabledMerchant != null and excludeDisabledMerchant == true"> and (merchant.status is null or merchant.status != 'DISABLED')</if>
         </where>
-        order by goods.id
+        <choose>
+            <when test="sortBy == 'sales'"> order by COALESCE(merchant.vip_status, 0) DESC, goods.sold desc, goods.id desc</when>
+            <when test="sortBy == 'newest'"> order by COALESCE(merchant.vip_status, 0) DESC, COALESCE(goods.create_time, goods.update_time) desc, goods.id desc</when>
+            <when test="sortBy == 'priceDesc'"> order by COALESCE(merchant.vip_status, 0) DESC, goods.price desc, goods.id desc</when>
+            <when test="sortBy == 'priceAsc'"> order by COALESCE(merchant.vip_status, 0) DESC, goods.price asc, goods.id desc</when>
+            <otherwise> order by
+                COALESCE(merchant.vip_status, 0) DESC,
+                case goods.status
+                    when 'PENDING_REVIEW' then 0
+                    when 'REJECTED' then 1
+                    when 'OFF_SALE' then 2
+                    when 'ON_SALE' then 3
+                    else 4
+                end,
+                COALESCE(goods.update_time, goods.create_time) desc,
+                goods.id desc
+            </otherwise>
+        </choose>
     </select>
 
-    <!-- 修复这里：添加keyProperty="id"，并移除SQL中的id字段 -->
     <insert id="insert" parameterType="com.example.entity.Goods"
             useGeneratedKeys="true" keyProperty="id">
-        insert into goods(name, img, descr, specials, price, unit, store, category_id, sold)
-        values (#{name}, #{img}, #{descr}, #{specials}, #{price}, #{unit}, #{store}, #{categoryId}, #{sold})
+        insert into goods(merchant_id, name, img, img1, img2, descr, specials, price, unit, store, ship_fee, category_id, status)
+        values (#{merchantId}, #{name}, #{img}, #{img1}, #{img2}, #{descr}, #{specials}, #{price}, #{unit}, #{store}, #{shipFee}, #{categoryId}, 'PENDING_REVIEW')
     </insert>
 
     <update id="updateById" parameterType="com.example.entity.Goods">
-        update goods set name = #{name}, img = #{img}, descr = #{descr},
+        update goods set merchant_id = #{merchantId}, name = #{name}, img = #{img}, img1 = #{img1}, img2 = #{img2}, descr = #{descr},
                          specials = #{specials}, price = #{price}, unit = #{unit},
-                         store = #{store}, category_id = #{categoryId}, sold = #{sold}
+                         store = #{store}, ship_fee = #{shipFee}, category_id = #{categoryId}, status = #{status}, sold = #{sold}
         where id = #{id}
     </update>
+
+    <select id="selectInventoryHealthTop3" resultType="java.util.Map">
+        SELECT name, store, 0 as sold
+        FROM goods
+        ORDER BY store DESC
+        LIMIT 3
+    </select>
+
+    <select id="selectById" resultType="com.example.entity.Goods">
+        select goods.*, category.name as categoryName, merchant.shop_name as shopName, merchant.logo as shopLogo,
+        merchant.status as merchantStatus
+        from goods
+        left join category on goods.category_id = category.id
+        left join merchant on goods.merchant_id = merchant.id
+        where goods.id = #{id}
+    </select>
+
+    <select id="selectByMerchant" resultType="com.example.entity.Goods">
+        select goods.*, category.name as categoryName, merchant.shop_name as shopName, merchant.logo as shopLogo,
+        COALESCE(merchant.vip_status, 0) as shopVipStatus from goods
+        left join category on goods.category_id = category.id
+        left join merchant on goods.merchant_id = merchant.id
+        <where>
+            <if test="goods.merchantId != null"> and goods.merchant_id = #{goods.merchantId}</if>
+            <if test="goods.name != null and goods.name != ''"> and goods.name like concat('%', #{goods.name}, '%')</if>
+            <if test="goods.categoryId != null"> and goods.category_id = #{goods.categoryId}</if>
+            <if test="goods.status != null and goods.status != ''"> and goods.status = #{goods.status}</if>
+            <if test="goods.excludeDisabledMerchant != null and goods.excludeDisabledMerchant == true"> and (merchant.status is null or merchant.status != 'DISABLED')</if>
+        </where>
+        <choose>
+            <when test="sortBy == 'priceDesc'"> order by goods.price desc</when>
+            <when test="sortBy == 'priceAsc'"> order by goods.price asc</when>
+            <when test="sortBy == 'stockAsc'"> order by goods.store asc</when>
+            <when test="sortBy == 'stockDesc'"> order by goods.store desc</when>
+            <when test="sortBy == 'sales'"> order by goods.sold desc</when>
+            <when test="sortBy == 'newest'"> order by goods.create_time desc</when>
+            <otherwise> order by goods.update_time desc</otherwise>
+        </choose>
+    </select>
+
+    <select id="selectLowStockByMerchant" resultType="com.example.entity.Goods">
+        SELECT g.*, c.name as categoryName
+        FROM goods g
+        LEFT JOIN category c ON g.category_id = c.id
+        WHERE g.merchant_id = #{merchantId}
+          AND g.store &lt;= CASE c.name
+            WHEN '蔬菜' THEN 48
+            WHEN '水果' THEN 36
+            WHEN '肉类' THEN 30
+            WHEN '禽蛋类' THEN 30
+            WHEN '乳制品' THEN 24
+            WHEN '豆制品' THEN 24
+            WHEN '粮食' THEN 120
+            WHEN '调料' THEN 18
+            WHEN '叶菜类' THEN 30
+            WHEN '菌菇类' THEN 30
+            WHEN '菌菇' THEN 30
+            WHEN '根茎类' THEN 42
+            WHEN '瓜果类' THEN 36
+            WHEN '水产品' THEN 21
+            WHEN '水产' THEN 21
+            WHEN '农副产品' THEN 30
+            ELSE 30
+          END
+        ORDER BY g.store ASC
+    </select>
 
 </mapper>

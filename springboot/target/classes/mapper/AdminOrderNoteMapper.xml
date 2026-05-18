@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.AdminOrderNoteMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.entity.AdminOrderNote">
+        <id column="id" property="id"/>
+        <result column="order_id" property="orderId"/>
+        <result column="admin_id" property="adminId"/>
+        <result column="content" property="content"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="admin_name" property="adminName"/>
+        <result column="admin_username" property="adminUsername"/>
+        <result column="order_no" property="orderNo"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.entity.AdminOrderNote" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO admin_order_notes (order_id, admin_id, content, create_time)
+        VALUES (#{orderId}, #{adminId}, #{content}, NOW())
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM admin_order_notes WHERE id = #{id}
+    </delete>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT n.*, a.name as admin_name, a.username as admin_username, o.order_no
+        FROM admin_order_notes n
+        LEFT JOIN admin a ON n.admin_id = a.id
+        LEFT JOIN orders o ON n.order_id = o.id
+        WHERE n.id = #{id}
+    </select>
+
+    <select id="selectByOrderId" resultMap="BaseResultMap">
+        SELECT n.*, a.name as admin_name, a.username as admin_username, o.order_no
+        FROM admin_order_notes n
+        LEFT JOIN admin a ON n.admin_id = a.id
+        LEFT JOIN orders o ON n.order_id = o.id
+        WHERE n.order_id = #{orderId}
+        ORDER BY n.create_time DESC
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT n.*, a.name as admin_name, a.username as admin_username, o.order_no
+        FROM admin_order_notes n
+        LEFT JOIN admin a ON n.admin_id = a.id
+        LEFT JOIN orders o ON n.order_id = o.id
+        ORDER BY n.create_time DESC
+    </select>
+
+</mapper>

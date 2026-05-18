@@ -6,40 +6,56 @@
 
     <select id="selectAll" resultType="com.example.entity.Orders">
         select orders.*,
-        goods.name as goodsName,
-        goods.img as goodsImg,
+        COALESCE(oi.goods_name, goods.name, '-') as goodsName,
+        COALESCE(oi.goods_img, goods.img, '') as goodsImg,
         user.name as userName,
+        user.username as userUsername,
         address.consignee as consignee,
         address.phone as phone,
         address.province as province,
         address.city as city,
         address.district as district,
         address.detail as addressDetail,
-        <!-- 新增：完整的地址信息字符串 -->
         CONCAT(address.consignee, ' ', address.phone, ' ', address.province, address.city, address.district, address.detail) as addressInfo,
-        <!-- 价格相关字段 -->
-        goods.price as price,
-        (goods.price * orders.num) as total,
-        goods.specials as specials,
-        goods.unit as unit
+        COALESCE(oi.price, goods.price, COALESCE(orders.total_amount / NULLIF(orders.num, 0), 0)) as price,
+        COALESCE(oi.total, goods.price * orders.num, orders.total_amount, 0) as total,
+        COALESCE(oi.total, goods.price * orders.num, orders.total_amount, 0) as totalAmount,
+        COALESCE(goods.specials, '') as specials,
+        COALESCE(goods.unit, '') as unit,
+        COALESCE(merchant.shop_name, '平台自营') as merchantName,
+        merchant.logo as merchantLogo,
+        merchant.address as merchantAddress
         from orders
         left join goods on orders.goods_id = goods.id
+        left join order_item oi on orders.id = oi.order_id
         left join user on orders.user_id = user.id
         left join address on orders.address_id = address.id
+        left join merchant on orders.merchant_id = merchant.id
         <where>
-            <if test="orderNo != null and orderNo != ''"> and order_no like concat('%', #{orderNo}, '%')</if>
-            <if test="goodsName != null and goodsName != ''"> and goods.name like concat('%', #{goodsName}, '%')</if>
-            <if test="userName != null and userName != ''"> and user.name like concat('%', #{userName}, '%')</if>
-            <if test="status != null and status != ''"> and status = #{status}</if>
+            <if test="orderNo != null and orderNo != ''"> and order_no = #{orderNo}</if>
+            <if test="goodsName != null and goodsName != '' or userName != null and userName != ''">
+                <trim prefix="and (" suffix=")" prefixOverrides="OR">
+                    <if test="goodsName != null and goodsName != ''"> goods.name like concat('%', #{goodsName}, '%')</if>
+                    <if test="userName != null and userName != ''"> OR user.name like concat('%', #{userName}, '%')</if>
+                    <if test="userName != null and userName != ''"> OR user.username like concat('%', #{userName}, '%')</if>
+                </trim>
+            </if>
+            <if test="status != null and status != ''"> and orders.status = #{status}</if>
+            <if test="refundStatus != null and refundStatus != ''"> and orders.refund_status = #{refundStatus}</if>
+            <if test="time != null"> and orders.time >= #{time}</if>
             <!-- 添加用户ID过滤 -->
             <if test="userId != null"> and orders.user_id = #{userId}</if>
+            <!-- 添加商家ID过滤 -->
+            <if test="merchantId != null"> and orders.merchant_id = #{merchantId}</if>
+            <!-- 用户软删除过滤：用户删除的订单对用户不可见 -->
+            <if test="userDeleted != null and userDeleted == 0"> and orders.user_deleted = 0</if>
         </where>
-        order by orders.id desc
+        order by case when orders.status = '待发货' then 0 else 1 end, orders.time desc
     </select>
 
     <insert id="insert" parameterType="com.example.entity.Orders" useGeneratedKeys="true" keyProperty="id">
-        insert into orders(order_no, goods_id, num, user_id, status, time, address_id, payment_method, expire_time)
-        values (#{orderNo}, #{goodsId}, #{num}, #{userId}, #{status}, #{time}, #{addressId}, #{paymentMethod}, #{expireTime})
+        insert into orders(order_no, goods_id, num, total_amount, ship_fee, user_id, status, time, address_id, payment_method, expire_time, merchant_id, platform_fee, seller_income)
+        values (#{orderNo}, #{goodsId}, #{num}, #{totalAmount}, #{shipFee}, #{userId}, #{status}, #{time}, #{addressId}, #{paymentMethod}, #{expireTime}, #{merchantId}, #{platformFee}, #{sellerIncome})
     </insert>
 
     <update id="updateById" parameterType="com.example.entity.Orders">
@@ -47,7 +63,10 @@
                           order_no = #{orderNo},
                           goods_id = #{goodsId},
                           num = #{num},
+                          total_amount = #{totalAmount},
+                          ship_fee = #{shipFee},
                           user_id = #{userId},
+                          merchant_id = #{merchantId},
                           status = #{status},
                           time = #{time},
                           address_id = #{addressId},
@@ -60,14 +79,17 @@
                           delivery_time = #{deliveryTime},
                           complete_time = #{completeTime},
                           refund_status = #{refundStatus},
-                          refund_reject_reason = #{refundRejectReason}
+                          refund_reject_reason = #{refundRejectReason},
+                          user_deleted = #{userDeleted},
+                          platform_fee = #{platformFee},
+                          seller_income = #{sellerIncome}
         where id = #{id}
     </update>
 
     <select id="selectById" resultType="com.example.entity.Orders">
         select orders.*,
-        goods.name as goodsName,
-        goods.img as goodsImg,
+        COALESCE(oi.goods_name, goods.name, '-') as goodsName,
+        COALESCE(oi.goods_img, goods.img, '') as goodsImg,
         user.name as userName,
         address.consignee as consignee,
         address.phone as phone,
@@ -76,12 +98,14 @@
         address.district as district,
         address.detail as addressDetail,
         CONCAT(address.consignee, ' ', address.phone, ' ', address.province, address.city, address.district, address.detail) as addressInfo,
-        goods.price as price,
-        (goods.price * orders.num) as total,
-        goods.specials as specials,
-        goods.unit as unit
+        COALESCE(oi.price, goods.price, COALESCE(orders.total_amount / NULLIF(orders.num, 0), 0)) as price,
+        COALESCE(oi.total, goods.price * orders.num, orders.total_amount, 0) as total,
+        COALESCE(oi.total, goods.price * orders.num, orders.total_amount, 0) as totalAmount,
+        COALESCE(goods.specials, '') as specials,
+        COALESCE(goods.unit, '') as unit
         from orders
         left join goods on orders.goods_id = goods.id
+        left join order_item oi on orders.id = oi.order_id
         left join user on orders.user_id = user.id
         left join address on orders.address_id = address.id
         where orders.id = #{id}
@@ -89,8 +113,8 @@
 
     <select id="selectExpiredOrders" resultType="com.example.entity.Orders">
         select orders.*,
-        goods.name as goodsName,
-        goods.img as goodsImg,
+        COALESCE(oi.goods_name, goods.name, '-') as goodsName,
+        COALESCE(oi.goods_img, goods.img, '') as goodsImg,
         user.name as userName,
         address.consignee as consignee,
         address.phone as phone,
@@ -99,15 +123,123 @@
         address.district as district,
         address.detail as addressDetail,
         CONCAT(address.consignee, ' ', address.phone, ' ', address.province, address.city, address.district, address.detail) as addressInfo,
-        goods.price as price,
-        (goods.price * orders.num) as total,
-        goods.specials as specials,
-        goods.unit as unit
+        COALESCE(oi.price, goods.price, COALESCE(orders.total_amount / NULLIF(orders.num, 0), 0)) as price,
+        COALESCE(oi.total, goods.price * orders.num, orders.total_amount, 0) as total,
+        COALESCE(oi.total, goods.price * orders.num, orders.total_amount, 0) as totalAmount,
+        COALESCE(goods.specials, '') as specials,
+        COALESCE(goods.unit, '') as unit
         from orders
         left join goods on orders.goods_id = goods.id
+        left join order_item oi on orders.id = oi.order_id
         left join user on orders.user_id = user.id
         left join address on orders.address_id = address.id
         where orders.status = '待支付' and orders.expire_time is not null and orders.expire_time &lt; NOW()
+    </select>
+
+    <select id="selectByOrderNo" resultType="com.example.entity.Orders">
+        select orders.*,
+        COALESCE(oi.goods_name, goods.name, '-') as goodsName,
+        COALESCE(oi.goods_img, goods.img, '') as goodsImg,
+        user.name as userName,
+        address.consignee as consignee,
+        address.phone as phone,
+        address.province as province,
+        address.city as city,
+        address.district as district,
+        address.detail as addressDetail,
+        CONCAT(address.consignee, ' ', address.phone, ' ', address.province, address.city, address.district, address.detail) as addressInfo,
+        COALESCE(oi.price, goods.price, COALESCE(orders.total_amount / NULLIF(orders.num, 0), 0)) as price,
+        COALESCE(oi.total, goods.price * orders.num, orders.total_amount, 0) as total,
+        COALESCE(oi.total, goods.price * orders.num, orders.total_amount, 0) as totalAmount,
+        COALESCE(goods.specials, '') as specials,
+        COALESCE(goods.unit, '') as unit
+        from orders
+        left join goods on orders.goods_id = goods.id
+        left join order_item oi on orders.id = oi.order_id
+        left join user on orders.user_id = user.id
+        left join address on orders.address_id = address.id
+        where orders.order_no = #{orderNo}
+    </select>
+
+    <select id="sumSalesBetween" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(COALESCE(oi.total, goods.price * orders.num, orders.total_amount, 0)), 0)
+        FROM orders
+        LEFT JOIN goods ON orders.goods_id = goods.id
+        LEFT JOIN order_item oi ON orders.id = oi.order_id
+        WHERE orders.status IN ('已完成', '待发货', '待收货')
+        AND orders.merchant_id = #{merchantId}
+        AND orders.time &gt;= #{start}
+        AND orders.time &lt; #{end}
+    </select>
+    
+    <select id="sumSalesBetweenAll" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(COALESCE(oi.total, goods.price * orders.num, orders.total_amount, 0)), 0)
+        FROM orders
+        LEFT JOIN goods ON orders.goods_id = goods.id
+        LEFT JOIN order_item oi ON orders.id = oi.order_id
+        WHERE orders.status IN ('已完成', '待发货', '待收货')
+        AND orders.time &gt;= #{start}
+        AND orders.time &lt; #{end}
+    </select>
+
+    <select id="countPaidOrdersBetween" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT orders.id)
+        FROM orders
+        WHERE orders.status IN ('已完成', '待发货', '待收货')
+        AND orders.time &gt;= #{start}
+        AND orders.time &lt; #{end}
+    </select>
+
+    <select id="countActiveUsersBetween" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT orders.user_id)
+        FROM orders
+        WHERE orders.status IN ('已完成', '待发货', '待收货')
+        AND orders.time &gt;= #{start}
+        AND orders.time &lt; #{end}
+    </select>
+
+    <select id="sumSalesGroupByMonth" resultType="java.util.Map">
+        SELECT DATE_FORMAT(orders.time, '%Y-%m') as month,
+               COALESCE(SUM(COALESCE(oi.total, goods.price * orders.num, orders.total_amount, 0)), 0) as total
+        FROM orders
+        LEFT JOIN goods ON orders.goods_id = goods.id
+        LEFT JOIN order_item oi ON orders.id = oi.order_id
+        WHERE orders.status IN ('已完成', '待发货', '待收货')
+        AND orders.time &gt;= #{start}
+        AND orders.time &lt; #{end}
+        GROUP BY DATE_FORMAT(orders.time, '%Y-%m')
+        ORDER BY month
+    </select>
+
+    <select id="selectRecentDashboardOrders" resultType="com.example.entity.Orders">
+        SELECT orders.*,
+               COALESCE(oi.goods_name, goods.name, '-') as goodsName,
+               user.name as userName,
+               COALESCE(oi.price, goods.price, COALESCE(orders.total_amount / NULLIF(orders.num, 0), 0)) as price,
+               COALESCE(oi.total, goods.price * orders.num, orders.total_amount, 0) as total,
+               COALESCE(oi.total, goods.price * orders.num, orders.total_amount, 0) as totalAmount
+        FROM orders
+        LEFT JOIN goods ON orders.goods_id = goods.id
+        LEFT JOIN order_item oi ON orders.id = oi.order_id
+        LEFT JOIN user ON orders.user_id = user.id
+        ORDER BY orders.id DESC
+        LIMIT 10
+    </select>
+
+    <select id="selectRecentOrdersByMerchantId" resultType="com.example.entity.Orders">
+        SELECT orders.*,
+               COALESCE(oi.goods_name, goods.name, '-') as goodsName,
+               user.name as userName,
+               COALESCE(oi.price, goods.price, COALESCE(orders.total_amount / NULLIF(orders.num, 0), 0)) as price,
+               COALESCE(oi.total, goods.price * orders.num, orders.total_amount, 0) as total,
+               COALESCE(oi.total, goods.price * orders.num, orders.total_amount, 0) as totalAmount
+        FROM orders
+        LEFT JOIN goods ON orders.goods_id = goods.id
+        LEFT JOIN order_item oi ON orders.id = oi.order_id
+        LEFT JOIN user ON orders.user_id = user.id
+        WHERE orders.merchant_id = #{merchantId}
+        ORDER BY orders.id DESC
+        LIMIT 5
     </select>
 
 </mapper>

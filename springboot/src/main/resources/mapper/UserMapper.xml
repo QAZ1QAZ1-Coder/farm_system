@@ -7,21 +7,48 @@
     <select id="selectAll" resultType="com.example.entity.User">
         select * from user
         <where>
-            <if test="name != null"> and name like concat('%', #{name}, '%')</if>
-            <if test="username != null"> and username like concat('%', #{username}, '%')</if>
-            <if test="phone != null"> and phone like concat('%', #{phone}, '%')</if>
+            <if test="name != null and name != '' or username != null and username != '' or phone != null and phone != '' or email != null and email != ''">
+                <trim prefix="and (" suffix=")" prefixOverrides="OR">
+                    <if test="name != null and name != ''"> name like concat('%', #{name}, '%')</if>
+                    <if test="username != null and username != ''"> OR username like concat('%', #{username}, '%')</if>
+                    <if test="phone != null and phone != ''"> OR phone like concat('%', #{phone}, '%')</if>
+                    <if test="email != null and email != ''"> OR email like concat('%', #{email}, '%')</if>
+                </trim>
+            </if>
+            <if test="isDisabled != null"> and is_disabled = #{isDisabled}</if>
+            <if test="loginType != null and loginType != ''"> and login_type = #{loginType}</if>
         </where>
         order by id desc
     </select>
 
-    <insert id="insert" parameterType="com.example.entity.User" useGeneratedKeys="true">
-        insert into user(id, username, password, name, avatar, role,sex,phone,email)
-        values (#{id}, #{username}, #{password}, #{name}, #{avatar}, #{role},#{sex},#{phone},#{email})
+    <insert id="insert" parameterType="com.example.entity.User" useGeneratedKeys="true" keyProperty="id">
+        insert into user(id, username, password, name, avatar, role, sex, phone, email, bio, birthday, account, last_username_edit_time, openid, login_type, is_vip)
+        values (#{id}, #{username}, #{password}, #{name}, #{avatar}, #{role}, #{sex}, #{phone}, #{email}, #{bio}, #{birthday}, #{account}, #{lastUsernameEditTime}, #{openid}, #{loginType}, #{isVip})
     </insert>
 
     <update id="updateById" parameterType="com.example.entity.User">
-        update user set username = #{username}, password = #{password}, name = #{name},
-                        avatar = #{avatar}, role = #{role},sex = #{sex},phone = #{phone},email = #{email}
+        update user
+        <set>
+            <if test="username != null">username = #{username},</if>
+            <if test="password != null">password = #{password},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="role != null">role = #{role},</if>
+            <if test="sex != null">sex = #{sex},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="bio != null">bio = #{bio},</if>
+            <if test="birthday != null">birthday = #{birthday},</if>
+            <if test="account != null">account = #{account},</if>
+            <if test="lastUsernameEditTime != null">last_username_edit_time = #{lastUsernameEditTime},</if>
+            <if test="openid != null">openid = #{openid},</if>
+            <if test="loginType != null">login_type = #{loginType},</if>
+            <if test="createdAt != null">created_at = #{createdAt},</if>
+            <if test="lastLoginTime != null">last_login_time = #{lastLoginTime},</if>
+            <if test="isDisabled != null">is_disabled = #{isDisabled},</if>
+            <if test="banReason != null">ban_reason = #{banReason},</if>
+            <if test="isVip != null">is_vip = #{isVip},</if>
+        </set>
         where id = #{id} 
     </update>
 

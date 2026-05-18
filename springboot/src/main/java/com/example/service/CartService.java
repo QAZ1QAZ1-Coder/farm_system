@@ -54,43 +54,21 @@ public class CartService {
             }
             BigDecimal newTotal = existCart.getPrice().multiply(new BigDecimal(newNum));
             cartMapper.updateNumById(existCart.getId(), newNum, newTotal);
-
-            goods.setStore(goods.getStore() - cart.getNum());
-            goodsMapper.updateById(goods);
         } else {
             if (goods.getStore() != null && cart.getNum() > goods.getStore()) {
                 throw new RuntimeException("库存不足，当前库存：" + goods.getStore());
             }
             cartMapper.insert(cart);
-
-            goods.setStore(goods.getStore() - cart.getNum());
-            goodsMapper.updateById(goods);
         }
     }
 
     @Transactional
     public void deleteById(Integer id) {
-        Cart cart = cartMapper.selectById(id);
-        if (cart != null) {
-            Goods goods = goodsMapper.selectById(cart.getGoodsId());
-            if (goods != null) {
-                goods.setStore(goods.getStore() + cart.getNum());
-                goodsMapper.updateById(goods);
-            }
-            cartMapper.deleteById(id);
-        }
+        cartMapper.deleteById(id);
     }
 
     @Transactional
     public void deleteByUserId(Integer userId) {
-        List<Cart> carts = cartMapper.selectByUserId(userId);
-        for (Cart cart : carts) {
-            Goods goods = goodsMapper.selectById(cart.getGoodsId());
-            if (goods != null) {
-                goods.setStore(goods.getStore() + cart.getNum());
-                goodsMapper.updateById(goods);
-            }
-        }
         cartMapper.deleteByUserId(userId);
     }
 
@@ -108,13 +86,9 @@ public class CartService {
         if (cart != null && num > 0) {
             Goods goods = goodsMapper.selectById(cart.getGoodsId());
             if (goods != null) {
-                int diff = num - cart.getNum();
-                int newStore = goods.getStore() - diff;
-                if (newStore < 0) {
-                    throw new RuntimeException("库存不足");
+                if (goods.getStore() != null && num > goods.getStore()) {
+                    throw new RuntimeException("库存不足，当前库存：" + goods.getStore());
                 }
-                goods.setStore(newStore);
-                goodsMapper.updateById(goods);
             }
             BigDecimal total = cart.getPrice().multiply(new BigDecimal(num));
             cartMapper.updateNumById(id, num, total);
@@ -138,23 +112,31 @@ public class CartService {
     }
 
     public List<Cart> selectByUserId(Integer userId) {
-        return cartMapper.selectByUserId(userId);
+        List<Cart> carts = cartMapper.selectByUserId(userId);
+        // 为每个购物车项添加商品状态信息
+        for (Cart cart : carts) {
+            Goods goods = goodsMapper.selectById(cart.getGoodsId());
+            if (goods != null) {
+                cart.setGoodsStatus(goods.getStatus());
+            }
+        }
+        return carts;
     }
 
     public List<Cart> selectSelectedByUserId(Integer userId) {
-        return cartMapper.selectSelectedByUserId(userId);
+        List<Cart> carts = cartMapper.selectSelectedByUserId(userId);
+        // 为每个购物车项添加商品状态信息
+        for (Cart cart : carts) {
+            Goods goods = goodsMapper.selectById(cart.getGoodsId());
+            if (goods != null) {
+                cart.setGoodsStatus(goods.getStatus());
+            }
+        }
+        return carts;
     }
 
     @Transactional
     public void deleteSelected(Integer userId) {
-        List<Cart> selectedCarts = cartMapper.selectSelectedByUserId(userId);
-        for (Cart cart : selectedCarts) {
-            Goods goods = goodsMapper.selectById(cart.getGoodsId());
-            if (goods != null) {
-                goods.setStore(goods.getStore() + cart.getNum());
-                goodsMapper.updateById(goods);
-            }
-        }
         cartMapper.deleteSelectedByUserId(userId);
     }
 

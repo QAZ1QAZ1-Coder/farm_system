@@ -1,0 +1,1 @@
+<view class="webview-page"><web-view src="{{a}}" bindload="{{b}}" binderror="{{c}}"></web-view></view>

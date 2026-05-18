@@ -104,11 +104,11 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="管理员回复" min-width="200">
+        <el-table-column label="商家回复" min-width="200">
           <template #default="scope">
-            <div v-if="scope.row.adminReply" class="admin-reply-box">
-              <div class="reply-content">{{ scope.row.adminReply }}</div>
-              <div class="reply-time">回复时间: {{ formatTime(scope.row.adminReplyTime) }}</div>
+            <div v-if="scope.row.merchantReply" class="merchant-reply-box">
+              <div class="reply-content">{{ scope.row.merchantReply }}</div>
+              <div class="reply-time">回复时间: {{ formatTime(scope.row.merchantReplyTime) }}</div>
             </div>
             <div v-else style="color: #999;">
               <el-tag type="info" size="small">暂未回复</el-tag>
@@ -122,15 +122,9 @@
           </template>
         </el-table-column>
 
-        <el-table-column label="操作" width="120" fixed="right">
+        <el-table-column label="操作" width="100" fixed="right" align="center">
           <template #default="scope">
-            <el-button 
-              type="primary" 
-              size="small" 
-              @click="openReplyDialog(scope.row)"
-            >
-              {{ scope.row.adminReply ? '修改回复' : '回复' }}
-            </el-button>
+            <el-button type="danger" size="small" @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -148,66 +142,13 @@
           @size-change="handleSizeChange"
       />
     </div>
-
-    <el-dialog v-model="data.replyVisible" title="回复评论" width="600px">
-      <div class="reply-dialog-content">
-        <div class="original-comment">
-          <div class="comment-header">
-            <text class="label">原评论内容：</text>
-            <el-rate 
-              v-model="data.replyForm.rating" 
-              disabled 
-              :colors="['#99A9BF', '#F7BA2A', '#FF9900']"
-            />
-          </div>
-          <div class="comment-text">{{ data.replyForm.content }}</div>
-          <div class="comment-images" v-if="data.replyForm.images">
-            <el-image 
-              v-for="(img, index) in data.replyForm.images.split(',')" 
-              :key="index"
-              style="width: 60px; height: 60px; margin-right: 5px; border-radius: 4px;"
-              :src="getImageUrl(img)"
-              :preview-src-list="getPreviewList(data.replyForm.images)"
-              :initial-index="index"
-              preview-teleported
-            />
-          </div>
-          <div class="append-info" v-if="data.replyForm.appendList && data.replyForm.appendList.length > 0">
-            <el-divider content-position="left">追评内容</el-divider>
-            <div v-for="append in data.replyForm.appendList" :key="append.id" class="append-detail">
-              <text>{{ append.content }}</text>
-              <text class="append-time">({{ formatTime(append.createTime) }})</text>
-            </div>
-          </div>
-        </div>
-
-        <el-divider />
-
-        <el-form :model="data.replyForm" label-width="80px">
-          <el-form-item label="回复内容">
-            <el-input 
-              v-model="data.replyForm.adminReply" 
-              type="textarea" 
-              :rows="4"
-              placeholder="请输入回复内容..."
-              :maxlength="500"
-              show-word-limit
-            />
-          </el-form-item>
-        </el-form>
-      </div>
-      <template #footer>
-        <el-button @click="data.replyVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitReply">提交回复</el-button>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import request from "@/utils/request";
 import { reactive } from "vue";
-import { ElMessage } from "element-plus";
+import { ElMessage, ElMessageBox } from "element-plus";
 import { User } from '@element-plus/icons-vue'
 
 const data = reactive({
@@ -217,9 +158,7 @@ const data = reactive({
   total: 0,
   tableData: [],
   queryType: 'goodsName',
-  queryValue: null,
-  replyVisible: false,
-  replyForm: {}
+  queryValue: null
 })
 
 const getPlaceholder = () => {
@@ -234,8 +173,10 @@ const getPlaceholder = () => {
 const getImageUrl = (url) => {
   if (!url) return ''
   if (url.startsWith('http')) return url
-  if (url.startsWith('/files/')) return `http://192.168.88.1:9090${url}`
-  return `http://192.168.88.1:9090/files/preview/${url}`
+  if (url.startsWith('/api/files/preview/')) return `${import.meta.env.VITE_BASE_URL || 'http://localhost:9090'}${url}`
+  if (url.startsWith('/api/files/')) return `${import.meta.env.VITE_BASE_URL || 'http://localhost:9090'}${url}`
+  if (url.startsWith('/files/')) return `${import.meta.env.VITE_BASE_URL || 'http://localhost:9090'}/api${url}`
+  return `${import.meta.env.VITE_BASE_URL || 'http://localhost:9090'}/api/files/preview/${url}`
 }
 
 const getPreviewList = (images) => {
@@ -270,7 +211,7 @@ const load = () => {
     params[data.queryType] = data.queryValue
   }
 
-  request.get('/comment/selectPage', {
+  request.get('/api/comment/selectPage', {
     params: params
   }).then(res => {
     if (res.code === '200') {
@@ -282,47 +223,31 @@ const load = () => {
   })
 }
 
-const openReplyDialog = (row) => {
-  data.replyForm = {
-    id: row.id,
-    goodsName: row.goodsName,
-    goodsImg: row.goodsImg,
-    userName: row.isAnonymous ? '匿名用户' : row.userName,
-    rating: row.rating,
-    content: row.content,
-    images: row.images,
-    appendList: row.appendList || [],
-    adminReply: row.adminReply || ''
-  }
-  data.replyVisible = true
-}
-
-const submitReply = () => {
-  if (!data.replyForm.adminReply || !data.replyForm.adminReply.trim()) {
-    ElMessage.warning('请输入回复内容')
-    return
-  }
-
-  request.put('/comment/adminReply', null, {
-    params: {
-      commentId: data.replyForm.id,
-      adminReply: data.replyForm.adminReply.trim()
-    }
-  }).then(res => {
-    if (res.code === '200') {
-      ElMessage.success('回复成功')
-      data.replyVisible = false
-      load()
-    } else {
-      ElMessage.error(res.msg || '回复失败')
-    }
-  })
-}
-
 const reset = () => {
   data.queryValue = null
   data.pageNum = 1
   load()
+}
+
+const handleDelete = (row) => {
+  ElMessageBox.confirm(
+    `确定要删除该评论吗？`,
+    '删除确认',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  ).then(() => {
+    request.delete(`/api/comment/admin/delete/${row.id}`).then(res => {
+      if (res.code === '200') {
+        ElMessage.success('删除成功')
+        load()
+      } else {
+        ElMessage.error(res.msg || '删除失败')
+      }
+    })
+  }).catch(() => {})
 }
 
 load()

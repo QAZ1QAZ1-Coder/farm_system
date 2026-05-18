@@ -52,12 +52,12 @@
           </view>
         </view>
 
-        <view class="admin-reply" v-if="item.adminReply">
+        <view class="admin-reply" v-if="item.merchantReply || item.adminReply">
           <view class="reply-header">
             <text class="reply-tag">商家回复</text>
-            <text class="reply-time">{{ formatTime(item.adminReplyTime) }}</text>
+            <text class="reply-time">{{ formatTime(item.merchantReplyTime || item.adminReplyTime) }}</text>
           </view>
-          <text class="reply-content">{{ item.adminReply }}</text>
+          <text class="reply-content">{{ item.merchantReply || item.adminReply }}</text>
         </view>
       </view>
     </view>
@@ -69,11 +69,13 @@
 </template>
 
 <script>
+import { getImageUrl, getAvatarUrl } from '../utils/image.js'
+
 export default {
   name: 'CommentList',
   props: {
     goodsId: {
-      type: Number,
+      type: [Number, String],
       required: true
     }
   },
@@ -107,15 +109,11 @@ export default {
     },
     
     getUserAvatar(avatar) {
-      if (!avatar) return '/static/images/default-avatar.png'
-      if (avatar.startsWith('http')) return avatar
-      return `http://192.168.88.1:9090/files/preview/${avatar}`
+      return getAvatarUrl(avatar)
     },
     
     getImageUrl(img) {
-      if (!img) return ''
-      if (img.startsWith('http')) return img
-      return `http://192.168.88.1:9090/files/preview/${img}`
+      return getImageUrl(img, '')
     },
     
     formatTime(time) {
@@ -133,7 +131,7 @@ export default {
     },
     
     previewImage(images, index) {
-      const urls = images.split(',').map(img => this.getImageUrl(img))
+      const urls = images.split(',').map(img => getImageUrl(img, ''))
       uni.previewImage({
         urls: urls,
         current: index

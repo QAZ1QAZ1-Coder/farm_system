@@ -23,8 +23,13 @@ public class Cart {
     private String goodsUnit;
     private Integer goodsStore;
     private Integer goodsSold;
+    private BigDecimal goodsShipFee; // 商品运费
     private Integer categoryId;
     private String categoryName;
+    private String goodsStatus; // 商品状态：ON_SALE（在售）、OFF_SALE（已下架）
+    private Integer merchantId; // 商家ID
+    private String shopName; // 店铺名称（品牌名）
+    private String shopLogo; // 商家Logo
 
     private String consignee;
     private String phone;
@@ -38,8 +43,8 @@ public class Cart {
             return "";
         }
         return (province != null ? province : "") +
-               (city != null ? city : "") +
-               (district != null ? district : "") +
-               (addressDetail != null ? addressDetail : "");
+                (city != null ? city : "") +
+                (district != null ? district : "") +
+                (addressDetail != null ? addressDetail : "");
     }
 }

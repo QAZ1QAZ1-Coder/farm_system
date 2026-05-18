@@ -7,7 +7,7 @@
 				<input 
 					v-model="searchKeyword" 
 					class="search-input" 
-					placeholder="请输入商品名称" 
+					placeholder="请输入商品名称"
 					@confirm="searchProducts"
 					@input="handleSearchInput"
 				/>
@@ -22,7 +22,7 @@
 			</view>
 		</view>
 		
-		<!-- 分类筛选 - 6个分类 -->
+		<!-- 分类筛- 6个分-->
 		<scroll-view class="category-scroll" scroll-x>
 			<view class="category-list">
 				<view 
@@ -77,9 +77,8 @@
 			</view>
 		</scroll-view>
 		
-		<!-- 搜索提示 - 有结果 -->
 		<view class="search-tips" v-if="searchKeyword && productList.length > 0">
-		    <text>搜索"{{ searchKeyword }}"的结果 ({{ productList.length }}个商品)</text>
+		    <text>搜索"{{ searchKeyword }}"的结果({{ productList.length }}个商品)</text>
 		</view>
 		
 		<!-- 商品列表 -->
@@ -91,11 +90,11 @@
 			>
 				<view class="product-image" @click="viewProductDetail(product.id)">
 					<image 
-						:src="product.img || '/static/images/product-default.png'" 
-						mode="aspectFill"
-						class="product-img"
-						@error="onImageError"
-					></image>
+							:src="getImageUrl(product.img)" 
+							mode="aspectFill"
+							class="product-img"
+							@error="onImageError"
+						></image>
 				</view>
 				<view class="product-info">
 					<text class="product-name" @click="viewProductDetail(product.id)">{{ product.name || '商品名称' }}</text>
@@ -126,27 +125,30 @@
 			<text @click="loadMore">加载更多</text>
 		</view>
 		
-		<!-- 搜索无结果 -->
+		<!-- 搜索无结-->
 		<view class="empty-state" v-if="productList.length === 0 && searchKeyword && !loading">
 			<uni-icons type="search" size="60" color="#ccc"></uni-icons>
 			<text class="empty-text">没有找到"{{ searchKeyword }}"相关的商品</text>
 			<button class="retry-btn" @click="clearSearch">重新搜索</button>
 		</view>
 		
-		<!-- 空状态 -->
+		<!-- 空状-->
 		<view class="empty-state" v-if="productList.length === 0 && !searchKeyword && !loading">
 			<uni-icons type="shop" size="60" color="#ccc"></uni-icons>
 			<text class="empty-text">暂无商品</text>
 		</view>
 		
-		<!-- 加载中 -->
+		<!-- 加载-->
 		<view class="loading" v-if="loading">
-			<text>加载中...</text>
+			<text>加载..</text>
 		</view>
 	</view>
 </template>
 
 <script>
+	import BASE_URL from '../../utils/config.js'
+	import { getImageUrl } from '../../utils/image.js'
+
 	export default {
 		data() {
 			return {
@@ -215,7 +217,7 @@
 						})
 					}
 				} catch (error) {
-					console.error('加入购物车失败:', error)
+					console.error('加入购物车失败', error)
 					uni.showToast({
 						title: '加入购物车失败',
 						icon: 'none'
@@ -235,7 +237,7 @@
 						params.categoryId = this.activeCategory
 					}
 					
-					// 修复：根据后端 GoodsMapper.xml，搜索参数应该是 name
+					// 修复：根据后GoodsMapper.xml，搜索参数应该是 name
 					if (this.searchKeyword && this.searchKeyword.trim()) {
 						params.name = this.searchKeyword.trim()
 					}
@@ -291,7 +293,7 @@
 				}
 			},
 			
-			// 立即购买 - 直接购买，不跳转详情页
+			// 立即购买 - 直接购买，不跳转详情
 			buyNow(product) {
 				uni.navigateTo({
 					url: `/pages/product/detail?id=${product.id}`
@@ -337,6 +339,8 @@
 					this.loadProducts()
 				}
 			},
+			
+			getImageUrl,
 			
 			// 查看商品详情 - 只跳转，不购买
 			viewProductDetail(productId) {

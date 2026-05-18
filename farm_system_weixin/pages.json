@@ -3,7 +3,7 @@
 		{
 			"path": "pages/index/index",
 			"style": {
-				"navigationBarTitleText": "助农·农产品销售系统",
+				"navigationBarTitleText": "禾作计划",
 				"enablePullDownRefresh": true
 			}
 		},
@@ -20,10 +20,18 @@
 			}
 		},
 		{
-			"path": "pages/product/product",
+			"path": "pages/goods/list",
 			"style": {
 				"navigationBarTitleText": "商品列表",
 				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/merchant/store",
+			"style": {
+				"navigationBarTitleText": "店铺详情",
+				"enablePullDownRefresh": true,
+				"navigationStyle": "custom"
 			}
 		},
 		{
@@ -50,12 +58,12 @@
 		{
 			"path": "pages/address/address",
 			"style": {
-				"navigationBarTitleText": "地址管理",
+				"navigationBarTitleText": "收货地址",
 				"enablePullDownRefresh": true
 			}
 		},
 		{
-			"path": "pages/my/mydetil",
+			"path": "pages/my/mydetail",
 			"style": {
 				"navigationBarTitleText": "编辑个人信息",
 				"enablePullDownRefresh": true
@@ -83,9 +91,30 @@
 			}
 		},
 		{
+			"path": "pages/user/favorites",
+			"style": {
+				"navigationBarTitleText": "我的收藏",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/user/comment-center",
+			"style": {
+				"navigationBarTitleText": "评价中心",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
 			"path": "pages/user/security",
 			"style": {
-				"navigationBarTitleText": "账户安全",
+				"navigationBarTitleText": "账号与安全",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/user/followed-shops",
+			"style": {
+				"navigationBarTitleText": "关注店铺",
 				"enablePullDownRefresh": true
 			}
 		},
@@ -108,8 +137,57 @@
 				"navigationBarTitleText": "我的评价",
 				"enablePullDownRefresh": true
 			}
+		},
+		{
+			"path": "pages/comment/append",
+			"style": {
+				"navigationBarTitleText": "写追评"
+			}
+		},
+		{
+			"path": "pages/bankcard/bind",
+			"style": {
+				"navigationBarTitleText": "绑定银行卡"
+			}
+		},
+		{
+			"path": "pages/webview/webview",
+			"style": {
+				"navigationBarTitleText": "微信授权"
+			}
+		},
+		{
+			"path": "pages/message/index",
+			"style": {
+				"navigationBarTitleText": "消息中心",
+				"enablePullDownRefresh": true
+			}
+		},
+		{
+			"path": "pages/message/detail",
+			"style": {
+				"navigationBarTitleText": "消息详情"
+			}
+		},
+		{
+			"path": "pages/order/refund-detail",
+			"style": {
+				"navigationBarTitleText": "退款详情"
+			}
+		},
+		{
+			"path": "pages/pay/success",
+			"style": {
+				"navigationBarTitleText": "支付成功"
+			}
+		},
+		{
+			"path": "pages/product/product",
+			"style": {
+				"navigationBarTitleText": "商品",
+				"enablePullDownRefresh": true
+			}
 		}
-		
 	],
 	"globalStyle": {
 		"navigationBarTextStyle": "black",
@@ -130,22 +208,16 @@
 				"text": "首页"
 			},
 			{
-				"pagePath": "pages/product/product",
-				"iconPath": "static/tabbar/product.png",
-				"selectedIconPath": "static/tabbar/product-active.png",
-				"text": "商品"
+				"pagePath": "pages/message/index",
+				"iconPath": "static/tabbar/message.png",
+				"selectedIconPath": "static/tabbar/message-active.png",
+				"text": "消息"
 			},
 			{
 				"pagePath": "pages/cart/cart",
-				"iconPath": "/static/tabbar/product.png",
-				"selectedIconPath": "/static/tabbar/product-active.png",
+				"iconPath": "static/tabbar/cart.png",
+				"selectedIconPath": "static/tabbar/cart-active.png",
 				"text": "购物车"
-			},
-			{
-				"pagePath": "pages/order/order",
-				"iconPath": "static/tabbar/order.png",
-				"selectedIconPath": "static/tabbar/order-active.png",
-				"text": "订单"
 			},
 			{
 				"pagePath": "pages/my/my",

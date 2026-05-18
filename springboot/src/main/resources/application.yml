@@ -1,5 +1,11 @@
 server:
   port: 9090
+  servlet:
+    context-path: /api
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
 
 # 数据库配置
 spring:
@@ -12,11 +18,33 @@ spring:
     multipart:
       max-file-size: 100MB
       max-request-size: 100MB
+  http:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  mail:
+    host: smtp.qq.com
+    port: 465
+    username: 2442429241@qq.com
+    password: eidybegvazzfebhg
+    default-encoding: UTF-8
+    protocol: smtps
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+
+# 验证码配置
+verification:
+  dev-mode: true
 
 # JWT配置
 jwt:
   secret: mySecretKey12345678901234567890123456789012
-  expiration: 86400000  # 24小时，单位毫秒
+  expiration: 604800000 # 7天，单位毫秒
 
 # 配置mybatis实体和xml映射
 mybatis:
@@ -25,5 +53,34 @@ mybatis:
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
     map-underscore-to-camel-case: true
 
-# 文件上传的前缀url
-fileBaseUrl: http://192.168.88.1:9090
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.example: DEBUG
+    org.springframework.web: INFO
+    org.mybatis: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# 文件上传的前缀url (cpolar地址变化时只需修改此处)
+# 本地开发时使用：http://localhost:9090
+# 公网部署时使用cpolar地址，例如：https://6399628f.r8.cpolar.cn
+fileBaseUrl: https://227154b6.r8.cpolar.cn
+
+# 文件存储路径配置
+file:
+  upload:
+    path: E:/java-spring-boot/javaEE 2025/farm_system/files/
+
+# 腾讯地图API配置
+tencent:
+  map:
+    key: 4LFBZ-4QLK3-2ZG3H-YU7BI-H4R52-APF3F
+#fileBaseUrl: http://localhost:9090
+# 微信测试号配置
+wechat:
+  appId: wx6fc09951fd122f9b
+  appSecret: 8cf296d556adfbc598d55681ee8b7c1d
+  redirectUri: http://4c69c18d.r26.cpolar.top/user/wechat/callback
+  token: cyx123

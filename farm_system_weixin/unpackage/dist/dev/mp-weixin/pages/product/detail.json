@@ -2,7 +2,6 @@
   "navigationBarTitleText": "商品详情",
   "enablePullDownRefresh": true,
   "usingComponents": {
-    "uni-icons": "/uni_modules/uni-icons/components/uni-icons/uni-icons",
-    "comment-list": "/components/comment-list"
+    "uni-icons": "../../uni_modules/uni-icons/components/uni-icons/uni-icons"
   }
 }

@@ -101,8 +101,11 @@
 
 <script setup>
 import request from "@/utils/request";
-import {reactive} from "vue";
+import {reactive, onMounted} from "vue";
+import {useRoute} from "vue-router";
 import {ElMessageBox, ElMessage} from "element-plus";
+
+const route = useRoute();
 
 const data = reactive({
   user: JSON.parse(localStorage.getItem('system-user') || '{}'),
@@ -118,12 +121,12 @@ const data = reactive({
 })
 
 //获取到分类的数据
-request.get('/category/selectAll').then(res =>{
+request.get('/api/admin/category/selectAll').then(res =>{
   data.categoryList = res.data
 })
 
-// 文件上传的接口地址
-const uploadUrl = import.meta.env.VITE_BASE_URL + '/files/upload'
+// 文件上传的接口地址 - 使用代理
+const uploadUrl = '/api/files/upload'
 
 // 页码变化
 const handleCurrentChange = (pageNum) => {
@@ -147,7 +150,7 @@ const load = () => {
     categoryId: data.activeCategoryId
   }
 
-  request.get('/goods/selectPage', {
+  request.get('/api/goods/selectPage', {
     params: params
   }).then(res => {
     data.tableData = res.data?.list
@@ -176,7 +179,7 @@ const handleEdit = (row) => {
 
 // 新增保存
 const add = () => {
-  request.post('/goods/add', data.form).then(res => {
+  request.post('/api/goods/add', data.form).then(res => {
     if (res.code === '200') {
       load()
       ElMessage.success('操作成功')
@@ -189,7 +192,7 @@ const add = () => {
 
 // 编辑保存
 const update = () => {
-  request.put('/goods/update', data.form).then(res => {
+  request.put('/api/goods/update', data.form).then(res => {
     if (res.code === '200') {
       load()
       ElMessage.success('操作成功')
@@ -209,7 +212,7 @@ const save = () => {
 // 删除
 const handleDelete = (id) => {
   ElMessageBox.confirm('删除后数据无法恢复，您确定删除吗?', '删除确认', { type: 'warning' }).then(res => {
-    request.delete('/goods/delete/' + id).then(res => {
+    request.delete('/api/goods/delete/' + id).then(res => {
       if (res.code === '200') {
         load()
         ElMessage.success('操作成功')
@@ -233,7 +236,17 @@ const handleImgSuccess = (res) => {
   data.form.img = res.data  // res.data就是文件上传返回的文件路径，获取到路径后赋值表单的属性
 }
 
-load()
+// 页面挂载时检查路由参数
+onMounted(() => {
+  // 检查路由参数中是否有关键词
+  const keyword = route.query.keyword;
+  if (keyword) {
+    data.name = keyword;
+    load();
+  } else {
+    load();
+  }
+});
 </script>
 
 <style>

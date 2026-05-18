@@ -2,7 +2,7 @@ package com.example.service;
 
 import com.example.entity.Address;
 import com.example.mapper.AddressMapper;
-import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,7 +11,7 @@ import java.util.List;
 @Service
 public class AddressService {
 
-    @Resource
+    @Autowired
     private AddressMapper addressMapper;
 
     /**
@@ -76,6 +76,7 @@ public class AddressService {
         // 设置新的默认地址
         addressMapper.setDefault(id);
     }
+
     /**
      * 查询所有地址（管理员专用）
      */

@@ -5,6 +5,7 @@ import com.example.entity.Notice;
 import com.example.service.NoticeService;
 import com.github.pagehelper.PageInfo;
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,7 +24,11 @@ public class NoticeController {
      * 新增
      */
     @PostMapping("/add")
-    public Result add(@RequestBody Notice notice) {
+    public Result add(@RequestBody Notice notice, HttpServletRequest request) {
+        String role = (String) request.getAttribute("role");
+        if (!"ADMIN".equalsIgnoreCase(role)) {
+            return Result.error("无管理员权限");
+        }
         noticeService.add(notice);
         return Result.success();
     }
@@ -32,7 +37,11 @@ public class NoticeController {
      * 删除
      */
     @DeleteMapping("/delete/{id}")
-    public Result deleteById(@PathVariable Integer id) {
+    public Result deleteById(@PathVariable Integer id, HttpServletRequest request) {
+        String role = (String) request.getAttribute("role");
+        if (!"ADMIN".equalsIgnoreCase(role)) {
+            return Result.error("无管理员权限");
+        }
         noticeService.deleteById(id);
         return Result.success();
     }
@@ -41,7 +50,11 @@ public class NoticeController {
      * 修改
      */
     @PutMapping("/update")
-    public Result updateById(@RequestBody Notice notice) {
+    public Result updateById(@RequestBody Notice notice, HttpServletRequest request) {
+        String role = (String) request.getAttribute("role");
+        if (!"ADMIN".equalsIgnoreCase(role)) {
+            return Result.error("无管理员权限");
+        }
         noticeService.updateById(notice);
         return Result.success();
     }
@@ -74,4 +87,14 @@ public class NoticeController {
         PageInfo<Notice> page = noticeService.selectPage(notice, pageNum, pageSize);
         return Result.success(page);
     }
+
+    /**
+     * 增加浏览量
+     */
+    @PostMapping("/incrementViews/{id}")
+    public Result incrementViews(@PathVariable Integer id) {
+        noticeService.incrementViews(id);
+        return Result.success();
+    }
 }
+
